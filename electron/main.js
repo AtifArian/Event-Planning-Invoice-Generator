@@ -93,9 +93,11 @@ app.whenReady().then(() => {
     env: process.env
   });
 
+  driveBackupService.setSnapshotProvider(() => exportService.snapshotData());
+
   const backupCron = process.env.BACKUP_CRON || "0 */6 * * *";
   try {
-    driveBackupService.schedule(backupCron);
+    driveBackupService.initializeSchedule(backupCron);
   } catch (_error) {
   }
 

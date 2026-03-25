@@ -31,6 +31,17 @@
     return Number(value || 0).toFixed(2);
   }
 
+  function backupScheduleLabel(cronExpr) {
+    const map = {
+      "0 */6 * * *": "Every 6 hours",
+      "0 */12 * * *": "Every 12 hours",
+      "0 2 * * *": "Daily at 2:00 AM",
+      "0 23 * * *": "Daily at 11:00 PM"
+    };
+
+    return map[String(cronExpr || "")] || String(cronExpr || "Custom");
+  }
+
   function supportsTeamMemberApi() {
     return Boolean(
       window.appApi?.teamMembers &&
@@ -152,7 +163,48 @@
     }
 
     const authenticated = response.data?.authenticated ? "Connected" : "Not connected";
-    statusEl.textContent = `Google Drive: ${authenticated}`;
+    const schedule = response.data?.schedule || {};
+    const autoSummary = schedule.enabled
+      ? `Auto backup ON (${backupScheduleLabel(schedule.cronExpr)})`
+      : "Auto backup OFF";
+    statusEl.textContent = `Google Drive: ${authenticated} • ${autoSummary}`;
+  }
+
+  function ensureScheduleOption(selectEl, cronExpr) {
+    if (!selectEl || !cronExpr) {
+      return;
+    }
+
+    const exists = Array.from(selectEl.options).some((option) => option.value === cronExpr);
+    if (exists) {
+      return;
+    }
+
+    const option = document.createElement("option");
+    option.value = cronExpr;
+    option.textContent = `Custom (${cronExpr})`;
+    selectEl.appendChild(option);
+  }
+
+  async function refreshAutoBackupControls() {
+    const toggle = document.getElementById("gdrive-auto-backup-toggle");
+    const schedule = document.getElementById("gdrive-auto-backup-cron");
+    if (!toggle || !schedule) {
+      return;
+    }
+
+    const response = await window.appApi.integration.backupScheduleGet();
+    if (!response.ok) {
+      await refreshGoogleDriveStatus(response.error);
+      return;
+    }
+
+    const enabled = response.data?.enabled !== false;
+    const cronExpr = String(response.data?.cronExpr || "0 */6 * * *");
+
+    toggle.checked = enabled;
+    ensureScheduleOption(schedule, cronExpr);
+    schedule.value = cronExpr;
   }
 
   function formatBackupSize(bytes) {
@@ -187,49 +239,30 @@
     });
   }
 
-  function renderBackupPicker() {
-    const picker = document.getElementById("gdrive-backup-picker");
-    if (!picker) {
-      return;
-    }
-
-    const current = String(picker.value || "");
-    picker.innerHTML = "";
-
-    if (!googleBackups.length) {
-      const option = document.createElement("option");
-      option.value = "";
-      option.textContent = "No backups found";
-      picker.appendChild(option);
-      return;
-    }
-
-    googleBackups.forEach((backup, index) => {
-      const option = document.createElement("option");
-      option.value = backup.id;
-      const recommended = index === 0 ? "Recommended • " : "";
-      option.textContent = `${recommended}${formatBackupDate(backup.createdTime)} • ${formatBackupSize(backup.size)}`;
-      picker.appendChild(option);
-    });
-
-    const selectedExists = googleBackups.some((backup) => backup.id === current);
-    picker.value = selectedExists ? current : googleBackups[0].id;
-  }
-
   async function refreshBackupPicker(messageWhenLoaded) {
     const response = await window.appApi.integration.backupList();
     if (!response.ok) {
       googleBackups = [];
-      renderBackupPicker();
       await refreshGoogleDriveStatus(response.error);
       return;
     }
 
     googleBackups = Array.isArray(response.data) ? response.data : [];
-    renderBackupPicker();
     if (messageWhenLoaded) {
       await refreshGoogleDriveStatus(messageWhenLoaded);
     }
+  }
+
+  function buildRestorePopupText(backups) {
+    const listText = backups
+      .slice(0, 20)
+      .map((backup, index) => {
+        const recommended = index === 0 ? "[Recommended] " : "";
+        return `${index + 1}. ${recommended}${formatBackupDate(backup.createdTime)} • ${formatBackupSize(backup.size)} • ${backup.name}`;
+      })
+      .join("\n");
+
+    return `Choose which backup to restore by typing its number:\n\n${listText}\n\nEnter a number from 1 to ${Math.min(backups.length, 20)}.`;
   }
 
   function bindGoogleDriveSettingsActions() {
@@ -256,27 +289,84 @@
       await refreshBackupPicker();
     });
 
-    document.getElementById("gdrive-refresh-backups")?.addEventListener("click", async () => {
-      await refreshBackupPicker("Backup list refreshed.");
-    });
+    document.getElementById("gdrive-save-auto-settings")?.addEventListener("click", async () => {
+      const toggle = document.getElementById("gdrive-auto-backup-toggle");
+      const schedule = document.getElementById("gdrive-auto-backup-cron");
+      const enabled = Boolean(toggle?.checked);
+      const cronExpr = String(schedule?.value || "0 */6 * * *").trim();
 
-    document.getElementById("gdrive-restore")?.addEventListener("click", async () => {
-      const picker = document.getElementById("gdrive-backup-picker");
-      const fileId = String(picker?.value || "").trim();
-      if (!fileId) {
-        window.alert("Please choose a backup first.");
+      const response = await window.appApi.integration.backupScheduleSet({ enabled, cronExpr });
+      if (!response.ok) {
+        await refreshGoogleDriveStatus(response.error);
         return;
       }
 
+      await refreshGoogleDriveStatus("Auto backup settings saved.");
+      await refreshAutoBackupControls();
+    });
+
+    document.getElementById("gdrive-restore")?.addEventListener("click", async () => {
+      await refreshGoogleDriveStatus("Loading backups...");
+      const listResponse = await window.appApi.integration.backupList();
+      if (!listResponse.ok) {
+        await refreshGoogleDriveStatus(listResponse.error);
+        return;
+      }
+
+      const backups = Array.isArray(listResponse.data) ? listResponse.data : [];
+      googleBackups = backups;
+      if (!backups.length) {
+        await refreshGoogleDriveStatus("No backups found on Google Drive.");
+        window.alert("No backups found on Google Drive.");
+        return;
+      }
+
+      const backupCurrentState = window.confirm(
+        "Warning: restore can overwrite current data.\n\nRecommended: backup current state first.\n\nPress OK to backup current state now, or Cancel to skip this safety backup."
+      );
+
+      if (backupCurrentState) {
+        await refreshGoogleDriveStatus("Creating safety backup before restore...");
+        const safetyBackupResponse = await window.appApi.integration.backupNow();
+        if (!safetyBackupResponse.ok) {
+          const continueWithoutBackup = window.confirm(
+            `Safety backup failed: ${safetyBackupResponse.error}\n\nContinue restore anyway?`
+          );
+          if (!continueWithoutBackup) {
+            await refreshGoogleDriveStatus("Restore canceled.");
+            return;
+          }
+        }
+      }
+
+      const selectedInput = window.prompt(buildRestorePopupText(backups), "1");
+      if (selectedInput == null) {
+        await refreshGoogleDriveStatus("Restore canceled.");
+        return;
+      }
+
+      const selectedIndex = Number(selectedInput) - 1;
+      if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= backups.length) {
+        window.alert("Invalid selection. Restore canceled.");
+        await refreshGoogleDriveStatus("Restore canceled: invalid backup selection.");
+        return;
+      }
+
+      const selectedBackup = backups[selectedIndex];
+
       const confirmed = window.confirm(
-        "This will merge/overwrite existing invoices from the selected backup. Continue restore?"
+        `Restore backup:\n${selectedBackup.name}\n${formatBackupDate(selectedBackup.createdTime)} • ${formatBackupSize(selectedBackup.size)}\n\nThis will merge/overwrite existing invoices. Continue?`
       );
       if (!confirmed) {
+        await refreshGoogleDriveStatus("Restore canceled.");
         return;
       }
 
       await refreshGoogleDriveStatus("Restoring selected backup...");
-      const response = await window.appApi.integration.backupRestore({ fileId, mode: "overwrite" });
+      const response = await window.appApi.integration.backupRestore({
+        fileId: selectedBackup.id,
+        mode: "overwrite"
+      });
       if (!response.ok) {
         await refreshGoogleDriveStatus(response.error);
         return;
@@ -311,6 +401,7 @@
       loadSettingsTrashRows();
       refreshGoogleDriveStatus().catch(() => {});
       refreshBackupPicker().catch(() => {});
+      refreshAutoBackupControls().catch(() => {});
     }
 
     if (window.appApi?.navigate) {
@@ -1300,6 +1391,7 @@
     await setupInitialRows();
     loadDefaultTermsUI();
     await refreshGoogleDriveStatus();
+    await refreshAutoBackupControls();
 
     bindInvoiceForm("wedding");
     bindInvoiceForm("birthday");

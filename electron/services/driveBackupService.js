@@ -5,6 +5,10 @@ const { Readable } = require("stream");
 const cron = require("node-cron");
 const { google } = require("googleapis");
 
+const BACKUP_ENABLED_KEY = "backup.auto.enabled";
+const BACKUP_CRON_KEY = "backup.auto.cron";
+const DEFAULT_BACKUP_CRON = "0 */6 * * *";
+
 class DriveBackupService {
   constructor({ userDataPath, dbPath, db, env }) {
     this.userDataPath = userDataPath;
@@ -12,6 +16,7 @@ class DriveBackupService {
     this.db = db;
     this.env = env;
     this.job = null;
+    this.snapshotProvider = null;
 
     this.tokenFilePath = path.join(this.userDataPath, "google-drive-token.json");
     this.oauth2Client = new google.auth.OAuth2(
@@ -208,34 +213,99 @@ class DriveBackupService {
     }
   }
 
-  async backupNow() {
-    if (!this.oauth2Client.credentials || !this.oauth2Client.credentials.access_token) {
-      throw new Error("Google Drive is not authenticated. Complete OAuth first.");
-    }
-
-    const drive = google.drive({ version: "v3", auth: this.oauth2Client });
-    const fileName = `planner-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.db`;
-
-    const response = await drive.files.create({
-      requestBody: {
-        name: fileName,
-        parents: this.env.GOOGLE_DRIVE_FOLDER_ID ? [this.env.GOOGLE_DRIVE_FOLDER_ID] : undefined
-      },
-      media: {
-        mimeType: "application/x-sqlite3",
-        body: fs.createReadStream(this.dbPath)
-      },
-      fields: "id,name"
-    });
-
-    this.db
-      .prepare("INSERT INTO backup_logs (provider, status, message) VALUES (?, ?, ?)")
-      .run("google-drive", "success", `Uploaded ${response.data.name}`);
-
-    return { ok: true, file: response.data };
+  setSnapshotProvider(provider) {
+    this.snapshotProvider = typeof provider === "function" ? provider : null;
   }
 
-  schedule(cronExpr) {
+  getSetting(key) {
+    const row = this.db.prepare("SELECT value FROM app_settings WHERE key = ?").get(key);
+    return row?.value;
+  }
+
+  setSetting(key, value) {
+    this.db
+      .prepare(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES (?, ?, datetime('now'))
+         ON CONFLICT(key) DO UPDATE SET
+           value = excluded.value,
+           updated_at = datetime('now')`
+      )
+      .run(key, String(value));
+  }
+
+  getScheduleConfig(defaultCronExpr = DEFAULT_BACKUP_CRON) {
+    const enabledRaw = this.getSetting(BACKUP_ENABLED_KEY);
+    const cronRaw = this.getSetting(BACKUP_CRON_KEY);
+    const cronExpr = cron.validate(String(cronRaw || ""))
+      ? String(cronRaw)
+      : String(defaultCronExpr || DEFAULT_BACKUP_CRON);
+
+    return {
+      enabled: enabledRaw == null ? true : String(enabledRaw) === "1",
+      cronExpr,
+      running: Boolean(this.job)
+    };
+  }
+
+  async initializeSchedule(defaultCronExpr = DEFAULT_BACKUP_CRON) {
+    const config = this.getScheduleConfig(defaultCronExpr);
+    if (!this.getSetting(BACKUP_CRON_KEY)) {
+      this.setSetting(BACKUP_CRON_KEY, config.cronExpr);
+    }
+    if (!this.getSetting(BACKUP_ENABLED_KEY)) {
+      this.setSetting(BACKUP_ENABLED_KEY, config.enabled ? "1" : "0");
+    }
+
+    if (config.enabled) {
+      this.startScheduleJob(config.cronExpr);
+    } else if (this.job) {
+      this.job.stop();
+      this.job = null;
+    }
+
+    return this.getScheduleConfig(defaultCronExpr);
+  }
+
+  updateSchedule({ enabled, cronExpr }) {
+    const normalizedEnabled = Boolean(enabled);
+    const normalizedCron = String(cronExpr || "").trim() || DEFAULT_BACKUP_CRON;
+
+    if (!cron.validate(normalizedCron)) {
+      throw new Error("Invalid auto-backup schedule.");
+    }
+
+    this.setSetting(BACKUP_ENABLED_KEY, normalizedEnabled ? "1" : "0");
+    this.setSetting(BACKUP_CRON_KEY, normalizedCron);
+
+    if (normalizedEnabled) {
+      this.startScheduleJob(normalizedCron);
+    } else if (this.job) {
+      this.job.stop();
+      this.job = null;
+    }
+
+    return this.getScheduleConfig();
+  }
+
+  buildSnapshotPayload() {
+    if (typeof this.snapshotProvider !== "function") {
+      throw new Error("Backup snapshot provider is not configured.");
+    }
+
+    const payload = this.snapshotProvider();
+    if (!payload || typeof payload !== "object") {
+      throw new Error("Backup snapshot payload is invalid.");
+    }
+
+    return payload;
+  }
+
+  async backupNow() {
+    return this.uploadBackupPayload(this.buildSnapshotPayload());
+  }
+
+  startScheduleJob(cronExpr) {
     if (!cron.validate(cronExpr)) {
       throw new Error("Invalid cron expression");
     }
@@ -265,6 +335,7 @@ class DriveBackupService {
     return {
       scheduled: Boolean(this.job),
       authenticated: Boolean(this.oauth2Client.credentials && this.oauth2Client.credentials.access_token),
+      schedule: this.getScheduleConfig(),
       latest
     };
   }

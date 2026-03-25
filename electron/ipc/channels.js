@@ -31,7 +31,9 @@ const CHANNELS = {
   BACKUP_NOW: "backup:now",
   BACKUP_STATUS: "backup:status",
   BACKUP_LIST: "backup:list",
-  BACKUP_RESTORE: "backup:restore"
+  BACKUP_RESTORE: "backup:restore",
+  BACKUP_SCHEDULE_GET: "backup:schedule-get",
+  BACKUP_SCHEDULE_SET: "backup:schedule-set"
 };
 
 module.exports = { CHANNELS };

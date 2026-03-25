@@ -326,13 +326,25 @@
               </div>
               <div class="field">
                 <label>Restore from backup</label>
-                <select id="gdrive-backup-picker">
-                  <option value="">No backups loaded yet</option>
+                <button id="gdrive-restore" class="btn secondary" type="button">Restore from Backup</button>
+              </div>
+              <div class="field">
+                <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text);">
+                  <input id="gdrive-auto-backup-toggle" type="checkbox" style="width:auto;" />
+                  Enable Auto Backup
+                </label>
+              </div>
+              <div class="field">
+                <label>Auto backup schedule</label>
+                <select id="gdrive-auto-backup-cron">
+                  <option value="0 */6 * * *">Every 6 hours</option>
+                  <option value="0 */12 * * *">Every 12 hours</option>
+                  <option value="0 2 * * *">Daily at 2:00 AM</option>
+                  <option value="0 23 * * *">Daily at 11:00 PM</option>
                 </select>
               </div>
               <div class="row">
-                <button id="gdrive-refresh-backups" class="btn secondary" type="button">Refresh List</button>
-                <button id="gdrive-restore" class="btn secondary" type="button">Restore Selected</button>
+                <button id="gdrive-save-auto-settings" class="btn secondary" type="button">Save Changes</button>
               </div>
               <p id="gdrive-status" class="status"></p>
             </div>

@@ -46,6 +46,8 @@ contextBridge.exposeInMainWorld("appApi", {
     backupNow: () => invoke(CHANNELS.BACKUP_NOW),
     backupStatus: () => invoke(CHANNELS.BACKUP_STATUS),
     backupList: () => invoke(CHANNELS.BACKUP_LIST),
-    backupRestore: (payload) => invoke(CHANNELS.BACKUP_RESTORE, payload)
+    backupRestore: (payload) => invoke(CHANNELS.BACKUP_RESTORE, payload),
+    backupScheduleGet: () => invoke(CHANNELS.BACKUP_SCHEDULE_GET),
+    backupScheduleSet: (payload) => invoke(CHANNELS.BACKUP_SCHEDULE_SET, payload)
   }
 });

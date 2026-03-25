@@ -96,6 +96,24 @@ function registerIntegrationHandlers({
       return fail(error);
     }
   });
+
+  ipcMain.handle(CHANNELS.BACKUP_SCHEDULE_GET, () => {
+    try {
+      return ok(driveBackupService.getScheduleConfig());
+    } catch (error) {
+      return fail(error);
+    }
+  });
+
+  ipcMain.handle(CHANNELS.BACKUP_SCHEDULE_SET, (_event, payload) => {
+    try {
+      const enabled = payload?.enabled !== false;
+      const cronExpr = String(payload?.cronExpr || "").trim();
+      return ok(driveBackupService.updateSchedule({ enabled, cronExpr }));
+    } catch (error) {
+      return fail(error);
+    }
+  });
 }
 
 module.exports = { registerIntegrationHandlers };
