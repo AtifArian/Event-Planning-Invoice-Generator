@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chitradarpan Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@200..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #131313;
+      --panel: #201f1f;
+      --text: #e5e2e1;
+      --muted: #9ca3af;
+      --border: #353534;
+      --accent: #ffffff;
+      --accent-contrast: #111111;
+      --danger: #ffb4ab;
+      --ok: #86efac;
+      --input-bg: #111111;
+      --nav-muted: #c2c2c2;
+      --pending-badge-text: #fcd34d;
+      --pending-badge-bg: rgba(252, 211, 77, 0.12);
+      --pending-badge-border: rgba(252, 211, 77, 0.45);
+    }
+    html.light {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --text: #121315;
+      --muted: #5f6773;
+      --border: #d9dde3;
+      --accent: #121315;
+      --accent-contrast: #ffffff;
+      --danger: #b1261a;
+      --ok: #1f8a43;
+      --input-bg: #ffffff;
+      --nav-muted: #4a5360;
+      --pending-badge-text: #92400e;
+      --pending-badge-bg: #fef3c7;
+      --pending-badge-border: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24; }
+    .app-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--bg);
+    }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .brand-sub { margin: 4px 0 24px; color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent; color: var(--nav-muted);
+      display: flex; align-items: center; gap: 10px; text-align: left; padding: 11px 12px;
+      border-radius: 10px; cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600;
+    }
+    .nav-btn:hover { background: var(--panel); color: var(--text); }
+    .nav-btn.active { color: var(--accent-contrast); background: var(--accent); border-color: var(--accent); }
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 64px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+      padding: 0 24px; position: sticky; top: 0; background: var(--bg); z-index: 10;
+    }
+    .content { padding: 24px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title { margin: 0 0 4px; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-subtitle { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { border: 1px solid var(--border); background: var(--panel); border-radius: 12px; padding: 16px; }
+    .card h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    label { display: block; margin-bottom: 6px; font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+    input, select, textarea, button {
+      font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); padding: 10px 12px;
+    }
+    input, select, textarea { width: 100%; }
+    textarea { min-height: 80px; resize: vertical; }
+    input[readonly] { opacity: .8; }
+    .field { margin-bottom: 12px; }
+    .btn { cursor: pointer; background: #fff; color: #111; border-color: #fff; font-weight: 700; }
+    .btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn.danger { background: transparent; color: var(--danger); border-color: #5f2f2f; }
+    html.light .btn { background: #121315; color: #fff; border-color: #121315; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .badge.pending { color: var(--pending-badge-text); background: var(--pending-badge-bg); border-color: var(--pending-badge-border); }
+    .badge.completed { color: var(--ok); }
+    .muted { color: var(--muted); }
+    .status { font-size: 12px; color: #93c5fd; }
+    .item-row { display: grid; grid-template-columns: 1fr 110px 130px auto; gap: 8px; margin-bottom: 8px; }
+    .itinerary-row { display: grid; grid-template-columns: 1fr 1.3fr 140px 130px auto; gap: 8px; margin-bottom: 8px; }
+    .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .list li { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .preview-wrap { max-width: 900px; margin: 0 auto; }
+    .preview-sheet {
+      background: #fff;
+      color: #111;
+      border: 3px solid #111;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      padding: 24px;
+    }
+    .preview-sheet table { border-color: #111; }
+    .preview-sheet th, .preview-sheet td { border-color: #111; color: #111; }
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .grid.two { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 1fr; }
+      .itinerary-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <h1 class="brand-title">Chitradarpan Planner</h1>
+      <p class="brand-sub">Event Invoicing Workspace</p>
+      <div class="nav-list" id="tab-nav">
+        <button class="nav-btn" data-view="history"><span class="material-symbols-outlined">history</span>Invoice History</button>
+        <button class="nav-btn" data-view="wedding"><span class="material-symbols-outlined">celebration</span>Wedding Invoice</button>
+        <button class="nav-btn" data-view="birthday"><span class="material-symbols-outlined">cake</span>Birthday Invoice</button>
+        <button class="nav-btn" data-view="settings"><span class="material-symbols-outlined">tune</span>Settings</button>
+        <button class="nav-btn" data-view="teamMembers"><span class="material-symbols-outlined">group</span>Team Members</button>
+        <button class="nav-btn" data-view="pdfPreview"><span class="material-symbols-outlined">picture_as_pdf</span>PDF Preview</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div id="active-title">Invoice History</div>
+        <div class="row">
+          <button id="theme-toggle" class="btn secondary" type="button">Switch to Light</button>
+          <button id="top-export-json" class="btn secondary" type="button">Export JSON</button>
+          <button id="top-import-json" class="btn secondary" type="button">Import JSON</button>
+          <button id="top-backup-now" class="btn secondary" type="button">Backup Now</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page" data-page="history">
+          <h2 class="page-title">Invoice History</h2>
+          <p class="page-subtitle">Open an invoice to edit details, manage payments, and generate PDF.</p>
+          <div class="card">
+            <div class="row" style="margin-bottom: 12px;">
+              <select id="history-segment" style="max-width: 180px;">
+                <option value="all">All</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="trash">Trash</option>
+              </select>
+              <button id="history-open-trash" class="btn secondary" type="button">Open Trash</button>
+              <button id="history-open-active" class="btn secondary" type="button">Open Active</button>
+              <input id="history-search" type="text" placeholder="Search by invoice, client, date" style="max-width: 320px;" />
+              <span id="history-status" class="status">Loading...</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Type</th>
+                  <th>Client</th>
+                  <th>Total</th>
+                  <th>Paid</th>
+                  <th>Due</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" data-page="wedding">
+          <h2 class="page-title">Wedding Invoice</h2>
+          <p class="page-subtitle">Invoice number is generated automatically and uniquely on create.</p>
+          <form id="wedding-form" class="grid two">
+            <div class="card">
+              <h3>Invoice Details</h3>
+              <div class="field"><label>Invoice Number</label><input id="wedding-invoice-number" type="text" value="Auto-generated on create" readonly /></div>
+              <div class="field"><label>Client Name</label><input name="clientName" type="text" placeholder="Bride & Groom" required /></div>
+              <div class="field"><label>Client Phone</label><input name="clientPhone" type="text" placeholder="Phone number" required /></div>
+              <div class="field"><label>Client Email</label><input name="clientEmail" type="email" placeholder="Email address" required /></div>
+              <div class="field"><label>Event Date</label><input name="eventDate" type="date" /></div>
+              <div class="field"><label>Venue</label><input name="eventVenue" type="text" placeholder="Venue location" /></div>
+              <div class="field">
+                <label>Itinerary (Title, Venue, Date, Time)</label>
+                <div id="wedding-itinerary"></div>
+                <button class="btn secondary" style="margin-top:8px;" type="button" data-add-itinerary="wedding">Add Itinerary Row</button>
+              </div>
+              <div class="field"><label>Advance Already Paid</label><input name="advanceAmount" type="number" step="0.01" min="0" value="0" /></div>
+              <div class="field"><label>Notes</label><textarea name="notes" placeholder="Notes for this invoice"></textarea></div>
+              <p id="wedding-editing-label" class="status">Create mode</p>
+            </div>
+
+            <div class="card">
+              <h3>Items</h3>
+              <div id="wedding-items"></div>
+              <div class="row" style="margin-bottom: 10px;">
+                <button class="btn secondary" type="button" data-add-item="wedding">Add Item</button>
+                <button id="wedding-submit" class="btn" type="submit">Create Wedding Invoice</button>
+                <button id="wedding-clear" class="btn secondary" type="button" data-clear-form="wedding">Clear</button>
+              </div>
+
+              <h3>Squad Selection</h3>
+              <div class="row" style="margin-bottom:10px;">
+                <input id="wedding-squad-search" list="team-member-options" type="text" placeholder="Search team member by name" style="max-width: 280px;" />
+                <input id="wedding-squad-role" type="text" placeholder="Role auto-filled" style="max-width: 220px;" readonly />
+                <button class="btn secondary" type="button" data-add-squad="wedding">Add</button>
+              </div>
+              <ul id="wedding-squad-list" class="list"></ul>
+              <p id="wedding-status" class="status"></p>
+            </div>
+          </form>
+
+          <div class="card" style="margin-top: 16px;">
+            <h3>Payments</h3>
+            <div class="row" style="margin-bottom:10px;">
+              <input id="wedding-payment-amount" type="number" min="0.01" step="0.01" placeholder="Payment amount" style="max-width: 180px;" />
+              <input id="wedding-payment-note" type="text" placeholder="Note (optional)" style="max-width: 280px;" />
+              <button id="wedding-add-payment" class="btn secondary" type="button">Add Payment</button>
+            </div>
+            <ul id="wedding-payments" class="list"></ul>
+          </div>
+        </section>
+
+        <section class="page" data-page="birthday">
+          <h2 class="page-title">Birthday Invoice</h2>
+          <p class="page-subtitle">Invoice number is generated automatically and uniquely on create.</p>
+          <form id="birthday-form" class="grid two">
+            <div class="card">
+              <h3>Invoice Details</h3>
+              <div class="field"><label>Invoice Number</label><input id="birthday-invoice-number" type="text" value="Auto-generated on create" readonly /></div>
+              <div class="field"><label>Client Name</label><input name="clientName" type="text" placeholder="Client name" required /></div>
+              <div class="field"><label>Client Phone</label><input name="clientPhone" type="text" placeholder="Phone number" required /></div>
+              <div class="field"><label>Client Email</label><input name="clientEmail" type="email" placeholder="Email address" required /></div>
+              <div class="field"><label>Event Date</label><input name="eventDate" type="date" /></div>
+              <div class="field"><label>Venue</label><input name="eventVenue" type="text" placeholder="Venue location" /></div>
+              <div class="field"><label>Advance Already Paid</label><input name="advanceAmount" type="number" step="0.01" min="0" value="0" /></div>
+              <div class="field"><label>Notes</label><textarea name="notes" placeholder="Notes for this invoice"></textarea></div>
+              <p id="birthday-editing-label" class="status">Create mode</p>
+            </div>
+
+            <div class="card">
+              <h3>Items</h3>
+              <div id="birthday-items"></div>
+              <div class="row" style="margin-bottom: 10px;">
+                <button class="btn secondary" type="button" data-add-item="birthday">Add Item</button>
+                <button id="birthday-submit" class="btn" type="submit">Create Birthday Invoice</button>
+                <button id="birthday-clear" class="btn secondary" type="button" data-clear-form="birthday">Clear</button>
+              </div>
+
+              <h3>Squad Selection</h3>
+              <div class="row" style="margin-bottom:10px;">
+                <input id="birthday-squad-search" list="team-member-options" type="text" placeholder="Search team member by name" style="max-width: 280px;" />
+                <input id="birthday-squad-role" type="text" placeholder="Role auto-filled" style="max-width: 220px;" readonly />
+                <button class="btn secondary" type="button" data-add-squad="birthday">Add</button>
+              </div>
+              <ul id="birthday-squad-list" class="list"></ul>
+              <p id="birthday-status" class="status"></p>
+            </div>
+          </form>
+
+          <div class="card" style="margin-top: 16px;">
+            <h3>Payments</h3>
+            <div class="row" style="margin-bottom:10px;">
+              <input id="birthday-payment-amount" type="number" min="0.01" step="0.01" placeholder="Payment amount" style="max-width: 180px;" />
+              <input id="birthday-payment-note" type="text" placeholder="Note (optional)" style="max-width: 280px;" />
+              <button id="birthday-add-payment" class="btn secondary" type="button">Add Payment</button>
+            </div>
+            <ul id="birthday-payments" class="list"></ul>
+          </div>
+        </section>
+
+        <section class="page" data-page="settings">
+          <h2 class="page-title">Settings</h2>
+          <p class="page-subtitle">Configure default terms and manage trash invoices.</p>
+          <div class="grid two">
+            <div class="card">
+              <h3>PDF Defaults</h3>
+              <div class="field">
+                <label>Default Terms &amp; Conditions</label>
+                <textarea id="pdf-default-terms" placeholder="One term per line"></textarea>
+              </div>
+              <button id="pdf-terms-save" class="btn" type="button">Save PDF Defaults</button>
+              <p id="pdf-terms-status" class="status"></p>
+            </div>
+            <div class="card">
+              <h3>Trash Invoices</h3>
+              <p class="status" id="settings-trash-status">Loading...</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Type</th>
+                    <th>Client</th>
+                    <th>Due</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="settings-trash-rows"></tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Google Drive Backup</h3>
+              <div class="row" style="margin-bottom: 10px;">
+                <button id="gdrive-connect" class="btn" type="button">Login with Google</button>
+                <button id="gdrive-backup-now" class="btn secondary" type="button">Backup Now</button>
+              </div>
+              <div class="field">
+                <label>Restore from backup</label>
+                <select id="gdrive-backup-picker">
+                  <option value="">No backups loaded yet</option>
+                </select>
+              </div>
+              <div class="row">
+                <button id="gdrive-refresh-backups" class="btn secondary" type="button">Refresh List</button>
+                <button id="gdrive-restore" class="btn secondary" type="button">Restore Selected</button>
+              </div>
+              <p id="gdrive-status" class="status"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="teamMembers">
+          <h2 class="page-title">Team Members</h2>
+          <p class="page-subtitle">Local planning list for current session.</p>
+          <div class="grid two">
+            <div class="card">
+              <h3>Add Member</h3>
+              <div class="field"><label>Name</label><input id="team-name" type="text" placeholder="Member name" /></div>
+              <div class="field"><label>Role</label><input id="team-role" type="text" placeholder="Role" /></div>
+              <div class="field"><label>Phone Number</label><input id="team-phone" type="text" placeholder="Phone number" /></div>
+              <button id="team-add" class="btn" type="button">Add Member</button>
+            </div>
+            <div class="card">
+              <h3>Member List</h3>
+              <ul id="team-list" class="list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="pdfPreview">
+          <h2 class="page-title">Invoice PDF Preview</h2>
+          <p class="page-subtitle">White/black print-safe layout with contrast accents.</p>
+          <div class="row" style="margin-bottom:12px;">
+            <button id="preview-export-pdf" class="btn" type="button">Export PDF</button>
+            <button id="preview-open-invoice" class="btn secondary" type="button">Open Source Invoice</button>
+            <span id="preview-status" class="status">No invoice selected.</span>
+          </div>
+          <div class="preview-wrap">
+            <div id="preview-sheet" class="preview-sheet"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <datalist id="team-member-options"></datalist>
+
+  <script defer src="./renderer/app-router.js"></script>
+</body>
+</html>
