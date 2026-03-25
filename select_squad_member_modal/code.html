@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Event Ledger - Select Squad Member</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-background": "#e5e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container-highest": "#353534",
+                        "primary": "#ffffff",
+                        "on-secondary-container": "#e4e2e1",
+                        "error-container": "#93000a",
+                        "background": "#131313",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary": "#1b1c1c",
+                        "on-primary-container": "#000000",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "inverse-surface": "#e5e2e1",
+                        "secondary-container": "#474747",
+                        "on-tertiary": "#1b1c1c",
+                        "error": "#ffb4ab",
+                        "secondary": "#c8c6c5",
+                        "surface-bright": "#393939",
+                        "outline": "#919191",
+                        "on-primary": "#1a1c1c",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#c8c6c5",
+                        "on-tertiary-container": "#000000",
+                        "secondary-fixed-dim": "#acabaa",
+                        "primary-fixed": "#5d5f5f",
+                        "on-tertiary-fixed": "#ffffff",
+                        "surface": "#131313",
+                        "tertiary-fixed": "#5f5e5e",
+                        "inverse-on-surface": "#313030",
+                        "on-surface-variant": "#c6c6c6",
+                        "on-primary-fixed": "#ffffff",
+                        "primary-container": "#d4d4d4",
+                        "on-secondary-fixed-variant": "#3b3b3b",
+                        "surface-container": "#201f1f",
+                        "inverse-primary": "#5d5f5f",
+                        "on-surface": "#e5e2e1",
+                        "outline-variant": "#474747",
+                        "on-error-container": "#ffdad6",
+                        "surface-dim": "#131313",
+                        "tertiary-container": "#919090",
+                        "tertiary": "#e4e2e1",
+                        "surface-tint": "#c6c6c7",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#e4e2e1",
+                        "primary-fixed-dim": "#454747",
+                        "tertiary-fixed-dim": "#474747",
+                        "surface-variant": "#353534",
+                        "on-primary-fixed-variant": "#e2e2e2"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(32, 31, 31, 0.6);
+            backdrop-filter: blur(20px);
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #353534; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body overflow-hidden">
+<!-- SIDE NAV BAR (Shared Component) -->
+<aside class="flex flex-col h-screen fixed left-0 top-0 py-6 px-4 bg-[#131313] dark:bg-[#131313] h-full w-64 border-r-0 font-['Inter'] tracking-tight text-sm">
+<div class="mb-10 px-2">
+<h1 class="text-xl font-bold tracking-tighter text-white">Event Ledger</h1>
+<p class="text-[10px] uppercase tracking-[0.2em] text-gray-500 mt-1">Architectural Workspace</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-white font-bold bg-[#201f1f] rounded-lg" href="#">
+<span class="material-symbols-outlined">celebration</span>
+<span>Wedding Invoice</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white transition-colors hover:bg-[#201f1f] rounded-lg" href="#">
+<span class="material-symbols-outlined">cake</span>
+<span>Birthday Invoice</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white transition-colors hover:bg-[#201f1f] rounded-lg" href="#">
+<span class="material-symbols-outlined">edit_document</span>
+<span>Custom Invoice</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-gray-400 hover:text-white transition-colors hover:bg-[#201f1f] rounded-lg" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Team Members</span>
+</a>
+</nav>
+<div class="mt-auto flex items-center gap-3 px-2">
+<img alt="User profile" class="w-8 h-8 rounded-full bg-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByDuRGHmiaHNsZ-RaCWcTbPPi03TKMr7Qe2mnQk2J7fK3xGUPTQigUGDMte14DaajSa48Io7ijuGZ1HikpVFL0TT9K57Czmgo6fxaNAaBHKE6YfD52SqjSL7KhuTMbFI_q_iYw408a25WqgKQTrkp-_QZaZQz2XqMuY1hQWtQBpGt-k8-BXuxcTwprrMJmWj28zIj8IVe3F2gLyzXvJq4ADHRe3C46KVGV2YBzJwLa_YrPK4-S2l3do_0R-lheIOnWLjwHKsPcKII"/>
+<div class="overflow-hidden">
+<p class="text-xs font-bold truncate">Julian Thorne</p>
+<p class="text-[10px] text-gray-500 truncate">Lead Architect</p>
+</div>
+</div>
+</aside>
+<!-- TOP NAV BAR (Shared Component) -->
+<header class="flex justify-between items-center h-16 px-8 ml-64 w-[calc(100%-16rem)] bg-[#131313]/60 backdrop-blur-md fixed top-0 z-40">
+<div class="flex items-center gap-6">
+<span class="font-['Inter'] text-xs font-medium uppercase tracking-widest text-white border-b border-white py-1">Customize Form</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">search</span>
+<input class="bg-surface-container-lowest border-none rounded-md pl-9 pr-4 py-1.5 text-[10px] tracking-widest focus:ring-1 focus:ring-white w-48 transition-all" placeholder="SEARCH ENTRIES" type="text"/>
+</div>
+<div class="flex items-center gap-4 border-l border-outline-variant/30 pl-6">
+<button class="material-symbols-outlined text-gray-400 hover:text-white transition-opacity">notifications</button>
+<button class="material-symbols-outlined text-gray-400 hover:text-white transition-opacity">settings</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="bg-transparent text-white px-4 py-1.5 rounded-xl border border-white/20 text-[10px] font-bold uppercase tracking-wider hover:bg-white/5 transition-colors active:scale-95">Import CSV</button>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity active:scale-95">Export CSV</button>
+</div>
+</div>
+</header>
+<!-- MAIN CONTENT CANVAS (Blurred Background) -->
+<main class="ml-64 pt-16 h-screen overflow-y-auto filter blur-sm transition-all duration-700 bg-surface-container-low p-12">
+<div class="max-w-4xl mx-auto">
+<header class="mb-12">
+<span class="text-[10px] font-bold tracking-[0.3em] text-gray-500 uppercase">Document #2024-0811</span>
+<h2 class="text-5xl font-extrabold tracking-tighter mt-2">Wedding Invoice Form</h2>
+</header>
+<div class="grid grid-cols-12 gap-8">
+<!-- FORM SECTION -->
+<div class="col-span-8 space-y-8">
+<section class="bg-surface-container p-8 rounded-xl">
+<h3 class="text-xs font-bold uppercase tracking-widest mb-6 text-gray-400">Client Information</h3>
+<div class="grid grid-cols-2 gap-6">
+<div class="space-y-1">
+<label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Bride Full Name</label>
+<div class="h-10 bg-surface-container-lowest rounded-md flex items-center px-4 border border-white/5">Eleanor Vance</div>
+</div>
+<div class="space-y-1">
+<label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Groom Full Name</label>
+<div class="h-10 bg-surface-container-lowest rounded-md flex items-center px-4 border border-white/5">Marcus Thorne</div>
+</div>
+</div>
+</section>
+<section class="bg-surface-container p-8 rounded-xl">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-xs font-bold uppercase tracking-widest text-gray-400">Squad Members</h3>
+<button class="text-[10px] font-bold uppercase tracking-widest text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">add_circle</span> ADD MEMBER
+                            </button>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-4 bg-surface-container-low rounded-lg border border-white/5">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center">
+<span class="material-symbols-outlined text-gray-400">camera_outdoor</span>
+</div>
+<div>
+<p class="text-sm font-bold">Sarah Jenkins</p>
+<p class="text-[10px] text-gray-500 uppercase tracking-tight">Lead Photographer</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-gray-600">close</span>
+</div>
+</div>
+</section>
+</div>
+<!-- SUMMARY SIDEBAR -->
+<div class="col-span-4">
+<div class="sticky top-8 bg-white text-black p-8 rounded-xl">
+<p class="text-[10px] font-extrabold uppercase tracking-widest mb-2">Total Due</p>
+<h4 class="text-4xl font-black tracking-tighter">$12,450.00</h4>
+<div class="mt-8 pt-8 border-t border-black/10 space-y-4">
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Venue Deposit</span>
+<span class="text-xs font-bold">$2,500</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Catering (150px)</span>
+<span class="text-xs font-bold">$8,200</span>
+</div>
+</div>
+<button class="w-full mt-10 bg-black text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs hover:opacity-90 transition-opacity">Submit Final Invoice</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- MODAL OVERLAY (The Selective Focus) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm">
+<!-- MODAL CARD -->
+<div class="w-full max-w-xl bg-surface-container-high rounded-full overflow-hidden shadow-[0px_24px_48px_rgba(0,0,0,0.5)] border border-white/5" style="border-radius: 1.5rem;">
+<!-- Header & Search -->
+<div class="p-8 pb-4">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h2 class="text-2xl font-black tracking-tight text-white">Select Squad Member</h2>
+<p class="text-[10px] text-gray-400 uppercase tracking-[0.2em] mt-1">Assign talent to this ledger</p>
+</div>
+<button class="material-symbols-outlined text-gray-500 hover:text-white transition-colors">close</button>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-white transition-colors">search</span>
+<input class="w-full bg-surface-container-lowest border-none rounded-xl py-4 pl-12 pr-4 text-sm focus:ring-2 focus:ring-white/20 transition-all placeholder:text-gray-600" placeholder="Search by name or role..." type="text"/>
+</div>
+</div>
+<!-- Member List -->
+<div class="max-h-[400px] overflow-y-auto px-8 py-4 space-y-2">
+<!-- Team Member Item 1 -->
+<div class="group flex items-center justify-between p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer border border-transparent hover:border-white/5">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="portrait of a professional male event planner in a dark studio setting with soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3N71ygj_qe1eEGr134dkdaiLayVBPXo6f8eahUPI6ICuxJ-bB1Ev-z9FyyuCmGEwb9YN_5SVJNGXV3csr6yqYqT0t8sv_7fymElex5vzjtnVimlWrGUnyfxxjsavPX39E5jMw5812UNDdLwEPyooxFMvXljnYjD7V9wXkA8ibYxZwQ-U2Rsej8mruZVe1xNTdnXXDaqqd6JLlt77koEE9iAFx2H3j16QeVR6BX7BTuGwKv_TSSgodMLesFvLp9ZZxkcMXKbI-lgk"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-surface-container-low rounded-full"></div>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Adrian Voss</p>
+<p class="text-[10px] text-gray-500 uppercase tracking-widest">Floral Architect</p>
+</div>
+</div>
+<button class="px-4 py-1.5 rounded-full border border-white/10 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">Add</button>
+</div>
+<!-- Team Member Item 2 (Active/Selected State) -->
+<div class="group flex items-center justify-between p-4 rounded-xl bg-surface-container border border-white/20">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="professional woman holding a camera in a minimalist industrial office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6C4S_i9HXm5gl-b6XvD1gvePbybkqh02qyehDebEHlY6Ed60oUaVbBp-TZuZFXKrf8-KgpPFESgCyCTjNEFv0dPpuMZXPc8ZRLT8w44fG04YRwaEtDiVwrb6SNG1gi0XzW6mxW7PmIWAxjLaW1TddeASKgOzFAU1o9lzj4_5bC9zYBvyY2hKv9y9zKMjPdBqxOENCdrilQslaTycAX0vA7VvkvcGNR01S_ir96SiWHqvVJY1zx86zXzb9wPI1d-bn4mIn8BS4ZVA"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-surface-container-low rounded-full"></div>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Elena Kostova</p>
+<p class="text-[10px] text-gray-500 uppercase tracking-widest">Cinematographer</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-white text-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-[10px] font-bold uppercase tracking-widest text-white">Selected</span>
+</div>
+</div>
+<!-- Team Member Item 3 -->
+<div class="group flex items-center justify-between p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer border border-transparent hover:border-white/5">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="man with elegant style wearing glasses in a luxury workshop studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFBLyuUojkjoLJ48Cqrfiz5NwSDAelQW4m7BHQ7JPSnRt-YpsTQpEkJ-EJknXKCu2VPkQgSmfqVS5iKopU0rffrw-7BI6mef2ZEcWH7KFJc7lBC6a5851_79uVWWD-3FmtkTEy1X9W0LnCDEGUX1oLC2IlfLrwWNtSuIC_cAsPCFTyc4CSQnSw0gacXTlCYLaXzfeWdzbLGYRnfucv5XArNjY7i4W0cv1ISKdlhOQnftFSdfgF9NInUevjG1RLzuH9J3_G6BMz4DU"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-orange-500 border-2 border-surface-container-low rounded-full"></div>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Dominic Aris</p>
+<p class="text-[10px] text-gray-500 uppercase tracking-widest">Lighting Designer</p>
+</div>
+</div>
+<button class="px-4 py-1.5 rounded-full border border-white/10 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">Add</button>
+</div>
+<!-- Team Member Item 4 -->
+<div class="group flex items-center justify-between p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer border border-transparent hover:border-white/5">
+<div class="flex items-center gap-4">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="professional woman smiling in a bright architectural office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH2TQYJdPUmTCTuJOAGYUdXMeU2MMNFqjQ8MK3bcNlyAtq7m0AC7K8IcJvhmyTKHf_i-6897zMlxArghKArGydoeWRTjX8meWpEPhtTgEZqOQEpd-pIUxedKJhHI797qEFRHOjnus-nQ7F6Aa0r7n6AfxMZ3xQII64CT497-SG-3YTjJmzbPNpR-BfDvpxlAEIvjGTou4jZpdRq_DP2JA4yrbbbw55QYFy7hGyaqANDJO7f1enc55l9t576U_3rALT3hjf4qmtM-A"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-surface-container-low rounded-full"></div>
+</div>
+<div>
+<p class="text-sm font-bold text-white">Sarah Jenkins</p>
+<p class="text-[10px] text-gray-500 uppercase tracking-widest">Lead Photographer</p>
+</div>
+</div>
+<div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-[10px] font-bold uppercase tracking-widest text-gray-600">
+                        In Squad
+                    </div>
+</div>
+</div>
+<!-- Modal Footer Actions -->
+<div class="p-8 flex items-center justify-between border-t border-white/5 bg-surface-container-highest/30">
+<button class="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-white transition-colors">Clear Selection</button>
+<div class="flex gap-3">
+<button class="px-6 py-2.5 rounded-xl border border-white/10 text-[10px] font-bold uppercase tracking-widest hover:bg-white/5 transition-colors">Cancel</button>
+<button class="px-8 py-2.5 rounded-xl bg-primary text-on-primary text-[10px] font-bold uppercase tracking-widest hover:opacity-90 transition-opacity shadow-[0_4px_12px_rgba(255,255,255,0.2)]">Confirm Squad</button>
+</div>
+</div>
+</div>
+</div>
+</body></html>
