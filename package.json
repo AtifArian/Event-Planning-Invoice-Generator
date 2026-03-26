@@ -44,9 +44,17 @@
     "win": {
       "signAndEditExecutable": false,
       "forceCodeSigning": false,
+      "icon": "assets/icons/app.ico",
       "target": [
         "nsis"
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "installerIcon": "assets/icons/app.ico",
+      "uninstallerIcon": "assets/icons/app.ico"
     }
   }
 }

@@ -12,6 +12,7 @@
   let previewInvoice = null;
   let teamMembers = [];
   let googleBackups = [];
+  let driveAuthenticatedThisSession = false;
   const DEFAULT_TERMS_TEXT = [
     "Final media delivery may take up to 45 business days from the final event date.",
     "For every extra hour of coverage beyond the agreed schedule, a fee of ৳ 2,000 will be charged.",
@@ -229,12 +230,13 @@
         connectButton.textContent = "Login with Google";
         connectButton.dataset.authState = "logged-out";
       }
+      driveAuthenticatedThisSession = false;
       statusEl.textContent = "";
       return;
     }
 
     if (connectButton) {
-      const isAuthenticated = Boolean(response.data?.authenticated);
+      const isAuthenticated = Boolean(response.data?.authenticated) && driveAuthenticatedThisSession;
       connectButton.textContent = isAuthenticated ? "LogOut" : "Login with Google";
       connectButton.dataset.authState = isAuthenticated ? "logged-in" : "logged-out";
     }
@@ -338,6 +340,7 @@
           return;
         }
 
+        driveAuthenticatedThisSession = false;
         googleBackups = [];
         showDrivePopup("Logged out.");
         await refreshGoogleDriveStatus();
@@ -351,6 +354,7 @@
         return;
       }
 
+      driveAuthenticatedThisSession = true;
       showDrivePopup("Successful Logged in.");
       await refreshGoogleDriveStatus();
       await refreshBackupPicker();
@@ -425,7 +429,7 @@
 
         const selectedBackup = backups[0];
         if (!selectedBackup) {
-          await refreshGoogleDriveStatus("No backups found on Google Drive.");
+          await refreshGoogleDriveStatus();
           return;
         }
 

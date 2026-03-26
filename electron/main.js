@@ -53,9 +53,12 @@ function createWindow() {
     }
   };
 
-  const appIconPath = path.join(__dirname, "..", "assets", "icons", "app.png");
-  if (fs.existsSync(appIconPath)) {
-    windowOptions.icon = appIconPath;
+  const appIconIcoPath = path.join(__dirname, "..", "assets", "icons", "app.ico");
+  const appIconPngPath = path.join(__dirname, "..", "assets", "icons", "app.png");
+  if (fs.existsSync(appIconIcoPath)) {
+    windowOptions.icon = appIconIcoPath;
+  } else if (fs.existsSync(appIconPngPath)) {
+    windowOptions.icon = appIconPngPath;
   }
 
   mainWindow = new BrowserWindow(windowOptions);
