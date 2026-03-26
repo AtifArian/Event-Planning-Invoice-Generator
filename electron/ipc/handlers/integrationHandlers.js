@@ -58,6 +58,14 @@ function registerIntegrationHandlers({
     }
   });
 
+  ipcMain.handle(CHANNELS.BACKUP_AUTH_LOGOUT, () => {
+    try {
+      return ok(driveBackupService.logout());
+    } catch (error) {
+      return fail(error);
+    }
+  });
+
   ipcMain.handle(CHANNELS.BACKUP_NOW, async () => {
     try {
       return ok(await driveBackupService.uploadBackupPayload(exportService.snapshotData()));

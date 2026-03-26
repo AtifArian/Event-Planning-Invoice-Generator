@@ -13,7 +13,14 @@ const { registerNavigationHandlers } = require("./ipc/handlers/navigationHandler
 const { registerDataHandlers } = require("./ipc/handlers/dataHandlers");
 const { registerIntegrationHandlers } = require("./ipc/handlers/integrationHandlers");
 
-dotenv.config({ path: path.resolve(process.cwd(), ".env") });
+const envCandidates = [
+  path.resolve(process.cwd(), ".env"),
+  path.resolve(__dirname, "..", ".env")
+];
+
+for (const envPath of envCandidates) {
+  dotenv.config({ path: envPath, override: true });
+}
 
 const APP_ENTRY = path.join(__dirname, "..", "app.html");
 const VALID_VIEWS = new Set([

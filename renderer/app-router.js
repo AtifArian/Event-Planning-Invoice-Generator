@@ -147,6 +147,7 @@
 
   async function refreshGoogleDriveStatus(message) {
     const statusEl = document.getElementById("gdrive-status");
+    const connectButton = document.getElementById("gdrive-connect");
     if (!statusEl) {
       return;
     }
@@ -158,8 +159,18 @@
 
     const response = await window.appApi.integration.backupStatus();
     if (!response.ok) {
+      if (connectButton) {
+        connectButton.textContent = "Login with Google";
+        connectButton.dataset.authState = "logged-out";
+      }
       statusEl.textContent = response.error;
       return;
+    }
+
+    if (connectButton) {
+      const isAuthenticated = Boolean(response.data?.authenticated);
+      connectButton.textContent = isAuthenticated ? "LogOut" : "Login with Google";
+      connectButton.dataset.authState = isAuthenticated ? "logged-in" : "logged-out";
     }
 
     const authenticated = response.data?.authenticated ? "Connected" : "Not connected";
@@ -167,7 +178,9 @@
     const autoSummary = schedule.enabled
       ? `Auto backup ON (${backupScheduleLabel(schedule.cronExpr)})`
       : "Auto backup OFF";
-    statusEl.textContent = `Google Drive: ${authenticated} • ${autoSummary}`;
+    const folderId = response.data?.folderId || "missing";
+    const folderSummary = response.data?.folderConfigured ? `Folder OK (${folderId})` : "Folder missing";
+    statusEl.textContent = `Google Drive: ${authenticated} • ${autoSummary} • ${folderSummary}`;
   }
 
   function ensureScheduleOption(selectEl, cronExpr) {
@@ -267,6 +280,22 @@
 
   function bindGoogleDriveSettingsActions() {
     document.getElementById("gdrive-connect")?.addEventListener("click", async () => {
+      const connectButton = document.getElementById("gdrive-connect");
+      const isLoggedIn = connectButton?.dataset.authState === "logged-in";
+
+      if (isLoggedIn) {
+        await refreshGoogleDriveStatus("Signing out from Google Drive...");
+        const response = await window.appApi.integration.backupAuthLogout();
+        if (!response.ok) {
+          await refreshGoogleDriveStatus(response.error);
+          return;
+        }
+
+        googleBackups = [];
+        await refreshGoogleDriveStatus("Signed out from Google Drive.");
+        return;
+      }
+
       await refreshGoogleDriveStatus("Opening browser for Google login...");
       const response = await window.appApi.integration.backupAuthStart();
       if (!response.ok) {

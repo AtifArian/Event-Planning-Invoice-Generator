@@ -29,6 +29,7 @@ const CHANNELS = {
   IMPORT_JSON: "import:json",
 
   BACKUP_AUTH_START: "backup:auth-start",
+  BACKUP_AUTH_LOGOUT: "backup:auth-logout",
   BACKUP_NOW: "backup:now",
   BACKUP_STATUS: "backup:status",
   BACKUP_LIST: "backup:list",

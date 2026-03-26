@@ -8,8 +8,10 @@ const { google } = require("googleapis");
 
 const BACKUP_ENABLED_KEY = "backup.auto.enabled";
 const BACKUP_CRON_KEY = "backup.auto.cron";
+const BACKUP_FOLDER_ID_KEY = "backup.drive.folderId";
 const DEFAULT_BACKUP_CRON = "0 */6 * * *";
 const DEFAULT_GOOGLE_REDIRECT_URI = "http://localhost:53682/oauth2callback";
+const DEFAULT_BACKUP_FOLDER_NAME = "Invoice Backups";
 
 function toBase64Url(buffer) {
   return buffer
@@ -46,6 +48,25 @@ function resolveRedirectUri(rawValue) {
   }
 }
 
+function resolveDriveFolderId(rawValue) {
+  const normalized = String(rawValue || "").trim();
+  if (!normalized) {
+    return "";
+  }
+
+  const byPath = normalized.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (byPath?.[1]) {
+    return byPath[1];
+  }
+
+  const byQuery = normalized.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (byQuery?.[1]) {
+    return byQuery[1];
+  }
+
+  return normalized;
+}
+
 class DriveBackupService {
   constructor({ userDataPath, dbPath, db, env }) {
     this.userDataPath = userDataPath;
@@ -55,6 +76,9 @@ class DriveBackupService {
     this.job = null;
     this.snapshotProvider = null;
     this.redirectUri = resolveRedirectUri(env.GOOGLE_REDIRECT_URI);
+    this.googleDriveFolderId = resolveDriveFolderId(
+      env.GOOGLE_DRIVE_FOLDER_ID || this.getSetting(BACKUP_FOLDER_ID_KEY)
+    );
     this.oauthConfigError = null;
 
     const missingKeys = [];
@@ -80,6 +104,136 @@ class DriveBackupService {
       const token = JSON.parse(fs.readFileSync(this.tokenFilePath, "utf8"));
       this.oauth2Client.setCredentials(token);
     }
+  }
+
+  getFolderOverrideId() {
+    return resolveDriveFolderId(this.env.GOOGLE_DRIVE_FOLDER_ID || process.env.GOOGLE_DRIVE_FOLDER_ID);
+  }
+
+  async validateFolderId(drive, folderId, { isOverride = false } = {}) {
+    const normalizedFolderId = resolveDriveFolderId(folderId);
+    if (!normalizedFolderId) {
+      throw new Error("Google Drive backup folder ID is missing.");
+    }
+
+    try {
+      const response = await drive.files.get({
+        fileId: normalizedFolderId,
+        fields: "id,name,mimeType,modifiedTime",
+        supportsAllDrives: true
+      });
+
+      if (response?.data?.mimeType !== "application/vnd.google-apps.folder") {
+        if (isOverride) {
+          throw new Error(`Configured GOOGLE_DRIVE_FOLDER_ID (${normalizedFolderId}) is not a folder.`);
+        }
+        throw new Error(`Saved Google Drive backup folder (${normalizedFolderId}) is not a folder.`);
+      }
+
+      return {
+        id: response.data.id,
+        name: response.data.name,
+        modifiedTime: response.data.modifiedTime || null
+      };
+    } catch (error) {
+      if (isOverride) {
+        throw new Error(
+          `Configured GOOGLE_DRIVE_FOLDER_ID (${normalizedFolderId}) is invalid or inaccessible. ${error.message || String(error)}`
+        );
+      }
+
+      throw new Error(
+        `Saved Google Drive backup folder (${normalizedFolderId}) is inaccessible. ${error.message || String(error)}`
+      );
+    }
+  }
+
+  async findBackupFolderByName(drive) {
+    const escapedName = DEFAULT_BACKUP_FOLDER_NAME.replace(/'/g, "\\'");
+    const response = await drive.files.list({
+      q: [
+        "trashed = false",
+        "mimeType = 'application/vnd.google-apps.folder'",
+        `name = '${escapedName}'`
+      ].join(" and "),
+      orderBy: "modifiedTime desc",
+      pageSize: 10,
+      fields: "files(id,name,modifiedTime)",
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+      spaces: "drive"
+    });
+
+    const folders = Array.isArray(response?.data?.files) ? response.data.files : [];
+    if (folders.length === 0) {
+      return null;
+    }
+
+    return {
+      id: folders[0].id,
+      name: folders[0].name,
+      modifiedTime: folders[0].modifiedTime || null
+    };
+  }
+
+  async createBackupFolder(drive) {
+    const response = await drive.files.create({
+      requestBody: {
+        name: DEFAULT_BACKUP_FOLDER_NAME,
+        mimeType: "application/vnd.google-apps.folder"
+      },
+      fields: "id,name,modifiedTime",
+      supportsAllDrives: true
+    });
+
+    return {
+      id: response?.data?.id,
+      name: response?.data?.name || DEFAULT_BACKUP_FOLDER_NAME,
+      modifiedTime: response?.data?.modifiedTime || null
+    };
+  }
+
+  persistResolvedFolderId(folderId) {
+    const normalizedFolderId = resolveDriveFolderId(folderId);
+    this.googleDriveFolderId = normalizedFolderId;
+
+    if (!this.getFolderOverrideId()) {
+      this.setSetting(BACKUP_FOLDER_ID_KEY, normalizedFolderId || "");
+    }
+  }
+
+  async resolveOrCreateBackupFolder(drive) {
+    const overrideFolderId = this.getFolderOverrideId();
+    if (overrideFolderId) {
+      const folder = await this.validateFolderId(drive, overrideFolderId, { isOverride: true });
+      this.googleDriveFolderId = folder.id;
+      return folder;
+    }
+
+    const savedFolderId = resolveDriveFolderId(this.googleDriveFolderId || this.getSetting(BACKUP_FOLDER_ID_KEY));
+    if (savedFolderId) {
+      try {
+        const folder = await this.validateFolderId(drive, savedFolderId);
+        this.persistResolvedFolderId(folder.id);
+        return folder;
+      } catch (_error) {
+        this.persistResolvedFolderId("");
+      }
+    }
+
+    const existingFolder = await this.findBackupFolderByName(drive);
+    if (existingFolder?.id) {
+      this.persistResolvedFolderId(existingFolder.id);
+      return existingFolder;
+    }
+
+    const createdFolder = await this.createBackupFolder(drive);
+    if (!createdFolder?.id) {
+      throw new Error("Failed to create Google Drive backup folder.");
+    }
+
+    this.persistResolvedFolderId(createdFolder.id);
+    return createdFolder;
   }
 
   assertOAuthConfig() {
@@ -112,8 +266,10 @@ class DriveBackupService {
     const hasExtendedOptions = Boolean(tokenPayload.codeVerifier || tokenPayload.redirect_uri);
     const { tokens } = await oauth2Client.getToken(hasExtendedOptions ? tokenPayload : code);
     this.oauth2Client.setCredentials(tokens);
+    const drive = google.drive({ version: "v3", auth: this.oauth2Client });
+    await this.resolveOrCreateBackupFolder(drive);
     fs.writeFileSync(this.tokenFilePath, JSON.stringify(tokens, null, 2), "utf8");
-    return { connected: true };
+    return { connected: true, folderId: this.googleDriveFolderId };
   }
 
   async startInteractiveAuth(openExternal) {
@@ -250,20 +406,27 @@ class DriveBackupService {
     }
 
     const drive = google.drive({ version: "v3", auth: this.oauth2Client });
+    const folder = await this.resolveOrCreateBackupFolder(drive);
     const fileName = `planner-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
     const serialized = JSON.stringify(payload, null, 2);
 
     const response = await drive.files.create({
       requestBody: {
         name: fileName,
-        parents: this.env.GOOGLE_DRIVE_FOLDER_ID ? [this.env.GOOGLE_DRIVE_FOLDER_ID] : undefined
+        parents: [folder.id]
       },
       media: {
         mimeType: "application/json",
         body: Readable.from([serialized])
       },
-      fields: "id,name,createdTime"
+      fields: "id,name,createdTime,parents",
+      supportsAllDrives: true
     });
+
+    const parentIds = Array.isArray(response?.data?.parents) ? response.data.parents : [];
+    if (!parentIds.includes(folder.id)) {
+      throw new Error("Backup upload did not land in configured Google Drive folder.");
+    }
 
     this.db
       .prepare("INSERT INTO backup_logs (provider, status, message) VALUES (?, ?, ?)")
@@ -279,21 +442,22 @@ class DriveBackupService {
     }
 
     const drive = google.drive({ version: "v3", auth: this.oauth2Client });
+    const folder = await this.resolveOrCreateBackupFolder(drive);
     const filters = [
       "trashed = false",
       "mimeType = 'application/json'",
       "name contains 'planner-backup-'"
     ];
-
-    if (this.env.GOOGLE_DRIVE_FOLDER_ID) {
-      filters.push(`'${this.env.GOOGLE_DRIVE_FOLDER_ID}' in parents`);
-    }
+    filters.push(`'${folder.id}' in parents`);
 
     const response = await drive.files.list({
       q: filters.join(" and "),
       orderBy: "createdTime desc",
       pageSize: 30,
-      fields: "files(id,name,size,createdTime,modifiedTime)"
+      fields: "files(id,name,size,createdTime,modifiedTime,parents)",
+      supportsAllDrives: true,
+      includeItemsFromAllDrives: true,
+      spaces: "drive"
     });
 
     return (response.data.files || []).map((file) => ({
@@ -317,8 +481,19 @@ class DriveBackupService {
     }
 
     const drive = google.drive({ version: "v3", auth: this.oauth2Client });
+    const folder = await this.resolveOrCreateBackupFolder(drive);
+    const fileMeta = await drive.files.get({
+      fileId: selectedFileId,
+      fields: "id,parents",
+      supportsAllDrives: true
+    });
+    const parents = Array.isArray(fileMeta?.data?.parents) ? fileMeta.data.parents : [];
+    if (!parents.includes(folder.id)) {
+      throw new Error("Selected backup is outside the configured Google Drive backup folder.");
+    }
+
     const response = await drive.files.get(
-      { fileId: selectedFileId, alt: "media" },
+      { fileId: selectedFileId, alt: "media", supportsAllDrives: true },
       { responseType: "arraybuffer" }
     );
 
@@ -422,6 +597,15 @@ class DriveBackupService {
     return this.uploadBackupPayload(this.buildSnapshotPayload());
   }
 
+  logout() {
+    this.oauth2Client.setCredentials({});
+    if (fs.existsSync(this.tokenFilePath)) {
+      fs.unlinkSync(this.tokenFilePath);
+    }
+
+    return { connected: false };
+  }
+
   startScheduleJob(cronExpr) {
     if (!cron.validate(cronExpr)) {
       throw new Error("Invalid cron expression");
@@ -454,6 +638,8 @@ class DriveBackupService {
       authenticated: Boolean(this.oauth2Client.credentials && this.oauth2Client.credentials.access_token),
       configured: !this.oauthConfigError,
       configError: this.oauthConfigError,
+      folderConfigured: Boolean(this.googleDriveFolderId),
+      folderId: this.googleDriveFolderId || null,
       schedule: this.getScheduleConfig(),
       latest
     };

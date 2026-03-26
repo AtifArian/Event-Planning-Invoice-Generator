@@ -44,6 +44,7 @@ contextBridge.exposeInMainWorld("appApi", {
     exportJson: () => invoke(CHANNELS.EXPORT_JSON),
     importJson: (payload) => invoke(CHANNELS.IMPORT_JSON, payload),
     backupAuthStart: () => invoke(CHANNELS.BACKUP_AUTH_START),
+    backupAuthLogout: () => invoke(CHANNELS.BACKUP_AUTH_LOGOUT),
     backupNow: () => invoke(CHANNELS.BACKUP_NOW),
     backupStatus: () => invoke(CHANNELS.BACKUP_STATUS),
     backupList: () => invoke(CHANNELS.BACKUP_LIST),
