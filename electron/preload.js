@@ -35,7 +35,8 @@ contextBridge.exposeInMainWorld("appApi", {
   teamMembers: {
     list: () => invoke(CHANNELS.TEAM_MEMBER_LIST),
     upsert: (payload) => invoke(CHANNELS.TEAM_MEMBER_UPSERT, payload),
-    delete: (memberId) => invoke(CHANNELS.TEAM_MEMBER_DELETE, memberId)
+    delete: (memberId) => invoke(CHANNELS.TEAM_MEMBER_DELETE, memberId),
+    events: (memberId) => invoke(CHANNELS.TEAM_MEMBER_EVENTS, memberId)
   },
 
   integration: {

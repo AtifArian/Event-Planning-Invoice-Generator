@@ -373,6 +373,12 @@
       }
 
       await loadHistoryRows();
+      try {
+        await loadTeamMembers();
+      } catch (_error) {
+      }
+      updateTeamMemberOptions();
+      renderTeamList();
       await refreshGoogleDriveStatus("Restore complete.");
     });
   }
@@ -1132,13 +1138,61 @@
     values.forEach((entry, index) => {
       const li = document.createElement("li");
       li.innerHTML = `<div><div>${entry.name}</div><div class='muted'>${entry.role || "-"}${entry.phone ? ` • ${entry.phone}` : ""}</div></div>`;
+      li.style.cursor = "pointer";
+      li.addEventListener("click", () => showTeamMemberEvents(entry));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "btn danger";
       remove.textContent = "Remove";
-      remove.addEventListener("click", () => onRemove(index));
+      remove.addEventListener("click", (event) => {
+        event.stopPropagation();
+        onRemove(index);
+      });
       li.appendChild(remove);
       container.appendChild(li);
+    });
+  }
+
+  async function showTeamMemberEvents(member) {
+    const statusEl = document.getElementById("team-events-status");
+    const listEl = document.getElementById("team-events-list");
+    if (!statusEl || !listEl) {
+      return;
+    }
+
+    if (!member?.id || !supportsTeamMemberApi()) {
+      statusEl.textContent = "No event history available.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    statusEl.textContent = `Loading events for ${member.name}...`;
+    const response = await window.appApi.teamMembers.events(member.id);
+    if (!response.ok) {
+      statusEl.textContent = response.error || "Failed to load event history.";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    const events = Array.isArray(response.data) ? response.data : [];
+    if (!events.length) {
+      statusEl.textContent = `${member.name} has no linked events yet.`;
+      listEl.innerHTML = "";
+      return;
+    }
+
+    statusEl.textContent = `${member.name} participated in ${events.length} event(s).`;
+    listEl.innerHTML = "";
+    events.forEach((event) => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <div>
+          <div>${event.invoice_number || "-"} • ${String(event.type || "").toUpperCase()}</div>
+          <div class='muted'>${event.client_name || "-"} • ${event.event_date || event.created_at || "-"}${event.event_venue ? ` • ${event.event_venue}` : ""}</div>
+        </div>
+        <span class='badge'>${event.assigned_role || member.role || "Member"}</span>
+      `;
+      listEl.appendChild(li);
     });
   }
 
@@ -1185,6 +1239,12 @@
       }
 
       await loadHistoryRows();
+      try {
+        await loadTeamMembers();
+      } catch (_error) {
+      }
+      updateTeamMemberOptions();
+      renderTeamList();
     });
 
     document.getElementById("top-backup-now")?.addEventListener("click", async () => {

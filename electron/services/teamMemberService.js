@@ -56,6 +56,39 @@ class TeamMemberService {
     const result = this.db.prepare("DELETE FROM team_members WHERE id = ?").run(id);
     return { deleted: result.changes > 0, memberId: id };
   }
+
+  listMemberEvents(memberId) {
+    const id = Number(memberId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Valid team member id is required.");
+    }
+
+    return this.db
+      .prepare(
+        `SELECT
+           invoices.id AS invoice_id,
+           invoices.invoice_number,
+           invoices.type,
+           invoices.client_name,
+           invoices.event_date,
+           invoices.event_venue,
+           invoices.status,
+           invoices.created_at,
+           team_member_events.assigned_role
+         FROM team_members
+         JOIN team_member_events
+           ON lower(team_member_events.member_name) = lower(team_members.name)
+         JOIN invoices
+           ON invoices.id = team_member_events.invoice_id
+         WHERE team_members.id = ?
+           AND invoices.is_deleted = 0
+         ORDER BY
+           CASE WHEN invoices.event_date IS NULL OR invoices.event_date = '' THEN 1 ELSE 0 END,
+           invoices.event_date DESC,
+           datetime(invoices.created_at) DESC`
+      )
+      .all(id);
+  }
 }
 
 module.exports = { TeamMemberService };

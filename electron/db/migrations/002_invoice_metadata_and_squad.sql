@@ -1,5 +1,0 @@
-ALTER TABLE invoices ADD COLUMN advance_amount REAL NOT NULL DEFAULT 0;
-ALTER TABLE invoices ADD COLUMN event_date TEXT;
-ALTER TABLE invoices ADD COLUMN event_venue TEXT;
-ALTER TABLE invoices ADD COLUMN notes TEXT;
-ALTER TABLE invoices ADD COLUMN squad_json TEXT NOT NULL DEFAULT '[]';

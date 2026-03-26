@@ -708,6 +708,7 @@ class ExportService {
     const invoicePayments = this.db.prepare("SELECT * FROM invoice_payments").all();
     const templates = this.db.prepare("SELECT * FROM templates").all();
     const teamMembers = this.db.prepare("SELECT * FROM team_members").all();
+    const teamMemberEvents = this.db.prepare("SELECT * FROM team_member_events").all();
 
     return {
       exportedAt: new Date().toISOString(),
@@ -715,21 +716,42 @@ class ExportService {
       invoiceItems,
       invoicePayments,
       templates,
-      teamMembers
+      teamMembers,
+      teamMemberEvents
     };
   }
 
   importData(data, mode = "skip") {
     const transaction = this.db.transaction(() => {
+      const importedInvoiceIds = new Set();
+      const importedInvoiceSquads = new Map();
+
+      const insertMemberEvent = this.db.prepare(
+        `INSERT INTO team_member_events (member_name, invoice_id, assigned_role, updated_at)
+         VALUES (@member_name, @invoice_id, @assigned_role, @updated_at)
+         ON CONFLICT(member_name, invoice_id) DO UPDATE SET
+           assigned_role = excluded.assigned_role,
+           updated_at = excluded.updated_at`
+      );
+
       for (const invoice of data.invoices || []) {
         const exists = this.db.prepare("SELECT id FROM invoices WHERE id = ?").get(invoice.id);
         if (exists && mode === "skip") {
           continue;
         }
         if (exists && mode === "overwrite") {
+          this.db.prepare("DELETE FROM team_member_events WHERE invoice_id = ?").run(invoice.id);
           this.db.prepare("DELETE FROM invoice_items WHERE invoice_id = ?").run(invoice.id);
           this.db.prepare("DELETE FROM invoice_payments WHERE invoice_id = ?").run(invoice.id);
           this.db.prepare("DELETE FROM invoices WHERE id = ?").run(invoice.id);
+        }
+
+        let squadList = [];
+        try {
+          const parsed = JSON.parse(invoice.squad_json || "[]");
+          squadList = Array.isArray(parsed) ? parsed : [];
+        } catch (_error) {
+          squadList = Array.isArray(invoice.squad) ? invoice.squad : [];
         }
 
         this.db
@@ -746,27 +768,77 @@ class ExportService {
             event_venue: invoice.event_venue ?? null,
             notes: invoice.notes ?? null,
             terms_text: invoice.terms_text ?? invoice.termsText ?? null,
-            squad_json: invoice.squad_json ?? JSON.stringify(invoice.squad || []),
+            squad_json: invoice.squad_json ?? JSON.stringify(squadList),
             itinerary_json:
               invoice.itinerary_json ??
               JSON.stringify(Array.isArray(invoice.itinerary) ? invoice.itinerary : [])
           });
+
+        importedInvoiceIds.add(invoice.id);
+        importedInvoiceSquads.set(invoice.id, squadList);
       }
 
       for (const item of data.invoiceItems || []) {
+        if (!importedInvoiceIds.has(item.invoice_id)) {
+          continue;
+        }
+
         this.db
           .prepare(
-            "INSERT INTO invoice_items (id, invoice_id, description, quantity, unit_price, line_total) VALUES (@id, @invoice_id, @description, @quantity, @unit_price, @line_total)"
+            "INSERT INTO invoice_items (invoice_id, description, quantity, unit_price, line_total) VALUES (@invoice_id, @description, @quantity, @unit_price, @line_total)"
           )
-          .run(item);
+          .run({
+            invoice_id: item.invoice_id,
+            description: item.description,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+            line_total: item.line_total
+          });
       }
 
       for (const payment of data.invoicePayments || []) {
+        if (!importedInvoiceIds.has(payment.invoice_id)) {
+          continue;
+        }
+
         this.db
           .prepare(
-            "INSERT INTO invoice_payments (id, invoice_id, payment_label, amount, paid_on, note, created_at) VALUES (@id, @invoice_id, @payment_label, @amount, @paid_on, @note, @created_at)"
+            "INSERT INTO invoice_payments (invoice_id, payment_label, amount, paid_on, note, created_at) VALUES (@invoice_id, @payment_label, @amount, @paid_on, @note, @created_at)"
           )
-          .run(payment);
+          .run({
+            invoice_id: payment.invoice_id,
+            payment_label: payment.payment_label,
+            amount: payment.amount,
+            paid_on: payment.paid_on,
+            note: payment.note ?? null,
+            created_at: payment.created_at ?? new Date().toISOString()
+          });
+      }
+
+      for (const template of data.templates || []) {
+        const templateId = String(template.id || "").trim();
+        if (!templateId) {
+          continue;
+        }
+
+        this.db
+          .prepare(
+            `INSERT INTO templates (id, template_type, name, content_json, created_at, updated_at)
+             VALUES (@id, @template_type, @name, @content_json, @created_at, @updated_at)
+             ON CONFLICT(id) DO UPDATE SET
+               template_type = excluded.template_type,
+               name = excluded.name,
+               content_json = excluded.content_json,
+               updated_at = excluded.updated_at`
+          )
+          .run({
+            id: templateId,
+            template_type: template.template_type,
+            name: template.name,
+            content_json: template.content_json,
+            created_at: template.created_at ?? new Date().toISOString(),
+            updated_at: template.updated_at ?? new Date().toISOString()
+          });
       }
 
       for (const member of data.teamMembers || []) {
@@ -792,6 +864,48 @@ class ExportService {
             created_at: member.created_at ?? new Date().toISOString(),
             updated_at: member.updated_at ?? new Date().toISOString()
           });
+      }
+
+      if (Array.isArray(data.teamMemberEvents) && data.teamMemberEvents.length > 0) {
+        for (const eventLink of data.teamMemberEvents) {
+          if (!importedInvoiceIds.has(eventLink.invoice_id)) {
+            continue;
+          }
+
+          const memberName = String(eventLink.member_name || eventLink.memberName || "").trim();
+          if (!memberName) {
+            continue;
+          }
+
+          insertMemberEvent.run({
+            member_name: memberName,
+            invoice_id: eventLink.invoice_id,
+            assigned_role: String(eventLink.assigned_role || "").trim() || null,
+            updated_at: eventLink.updated_at ?? new Date().toISOString()
+          });
+        }
+      } else {
+        for (const [invoiceId, squadList] of importedInvoiceSquads.entries()) {
+          const uniqueByName = new Map();
+          for (const member of Array.isArray(squadList) ? squadList : []) {
+            const memberName = String(member?.name || "").trim();
+            if (!memberName) {
+              continue;
+            }
+
+            const role = String(member?.role || "").trim() || null;
+            uniqueByName.set(memberName.toLowerCase(), { memberName, role });
+          }
+
+          for (const { memberName, role } of uniqueByName.values()) {
+            insertMemberEvent.run({
+              member_name: memberName,
+              invoice_id: invoiceId,
+              assigned_role: role,
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
       }
     });
 

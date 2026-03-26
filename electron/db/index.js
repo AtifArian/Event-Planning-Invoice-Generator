@@ -12,6 +12,13 @@ function ensureDir(dirPath) {
 
 function runMigrations(database) {
   const migrationsDir = path.join(__dirname, "migrations");
+
+  const baselineFile = path.join(migrationsDir, "001_init.sql");
+  if (fs.existsSync(baselineFile)) {
+    const baselineSql = fs.readFileSync(baselineFile, "utf8");
+    database.exec(baselineSql);
+  }
+
   const migrationFiles = fs
     .readdirSync(migrationsDir)
     .filter((file) => file.endsWith(".sql"))
@@ -38,6 +45,47 @@ function runMigrations(database) {
   });
 
   transaction();
+
+  const invoiceRows = database
+    .prepare("SELECT id, squad_json FROM invoices")
+    .all();
+
+  const upsertMemberEvent = database.prepare(
+    `INSERT INTO team_member_events (member_name, invoice_id, assigned_role, updated_at)
+     VALUES (?, ?, ?, datetime('now'))
+     ON CONFLICT(member_name, invoice_id) DO UPDATE SET
+       assigned_role = excluded.assigned_role,
+       updated_at = datetime('now')`
+  );
+
+  const backfillTransaction = database.transaction(() => {
+    for (const invoice of invoiceRows) {
+      let squad = [];
+      try {
+        const parsed = JSON.parse(invoice.squad_json || "[]");
+        squad = Array.isArray(parsed) ? parsed : [];
+      } catch (_error) {
+        squad = [];
+      }
+
+      const uniqueByName = new Map();
+      for (const member of squad) {
+        const memberName = String(member?.name || "").trim();
+        if (!memberName) {
+          continue;
+        }
+
+        const assignedRole = String(member?.role || "").trim() || null;
+        uniqueByName.set(memberName.toLowerCase(), { memberName, assignedRole });
+      }
+
+      for (const value of uniqueByName.values()) {
+        upsertMemberEvent.run(value.memberName, invoice.id, value.assignedRole);
+      }
+    }
+  });
+
+  backfillTransaction();
 }
 
 function initializeDatabase(dataDirectory) {

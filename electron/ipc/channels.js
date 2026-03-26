@@ -22,6 +22,7 @@ const CHANNELS = {
   TEAM_MEMBER_LIST: "team-member:list",
   TEAM_MEMBER_UPSERT: "team-member:upsert",
   TEAM_MEMBER_DELETE: "team-member:delete",
+  TEAM_MEMBER_EVENTS: "team-member:events",
 
   EXPORT_PDF: "export:pdf",
   EXPORT_JSON: "export:json",

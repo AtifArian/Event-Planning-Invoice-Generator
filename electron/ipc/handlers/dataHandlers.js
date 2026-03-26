@@ -158,6 +158,14 @@ function registerDataHandlers({ ipcMain, invoiceService, paymentService, templat
       return fail(error);
     }
   });
+
+  ipcMain.handle(CHANNELS.TEAM_MEMBER_EVENTS, (_event, memberId) => {
+    try {
+      return ok(teamMemberService.listMemberEvents(memberId));
+    } catch (error) {
+      return fail(error);
+    }
+  });
 }
 
 module.exports = { registerDataHandlers };

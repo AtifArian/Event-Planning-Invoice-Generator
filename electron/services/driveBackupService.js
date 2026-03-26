@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const http = require("http");
+const crypto = require("crypto");
 const { Readable } = require("stream");
 const cron = require("node-cron");
 const { google } = require("googleapis");
@@ -8,6 +9,42 @@ const { google } = require("googleapis");
 const BACKUP_ENABLED_KEY = "backup.auto.enabled";
 const BACKUP_CRON_KEY = "backup.auto.cron";
 const DEFAULT_BACKUP_CRON = "0 */6 * * *";
+const DEFAULT_GOOGLE_REDIRECT_URI = "http://localhost:53682/oauth2callback";
+
+function toBase64Url(buffer) {
+  return buffer
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function createPkcePair() {
+  const codeVerifier = toBase64Url(crypto.randomBytes(64));
+  const codeChallenge = toBase64Url(crypto.createHash("sha256").update(codeVerifier).digest());
+  return { codeVerifier, codeChallenge };
+}
+
+function isPresent(value) {
+  return String(value || "").trim().length > 0;
+}
+
+function resolveRedirectUri(rawValue) {
+  const normalized = String(rawValue || "").trim();
+  if (!normalized) {
+    return DEFAULT_GOOGLE_REDIRECT_URI;
+  }
+
+  try {
+    return new URL(normalized).toString();
+  } catch (_error) {
+    try {
+      return new URL(`http://${normalized}`).toString();
+    } catch (_innerError) {
+      return DEFAULT_GOOGLE_REDIRECT_URI;
+    }
+  }
+}
 
 class DriveBackupService {
   constructor({ userDataPath, dbPath, db, env }) {
@@ -17,12 +54,26 @@ class DriveBackupService {
     this.env = env;
     this.job = null;
     this.snapshotProvider = null;
+    this.redirectUri = resolveRedirectUri(env.GOOGLE_REDIRECT_URI);
+    this.oauthConfigError = null;
+
+    const missingKeys = [];
+    if (!isPresent(env.GOOGLE_CLIENT_ID)) {
+      missingKeys.push("GOOGLE_CLIENT_ID");
+    }
+    if (!isPresent(env.GOOGLE_CLIENT_SECRET)) {
+      missingKeys.push("GOOGLE_CLIENT_SECRET");
+    }
+
+    if (missingKeys.length > 0) {
+      this.oauthConfigError = `Google Drive integration is not configured. Missing: ${missingKeys.join(", ")}. Add these values to your .env file and restart the app.`;
+    }
 
     this.tokenFilePath = path.join(this.userDataPath, "google-drive-token.json");
     this.oauth2Client = new google.auth.OAuth2(
       env.GOOGLE_CLIENT_ID,
       env.GOOGLE_CLIENT_SECRET,
-      env.GOOGLE_REDIRECT_URI
+      this.redirectUri
     );
 
     if (fs.existsSync(this.tokenFilePath)) {
@@ -31,28 +82,49 @@ class DriveBackupService {
     }
   }
 
-  getAuthUrl() {
-    return this.oauth2Client.generateAuthUrl({
+  assertOAuthConfig() {
+    if (this.oauthConfigError) {
+      throw new Error(this.oauthConfigError);
+    }
+  }
+
+  getAuthUrl({ oauth2Client, state, codeChallenge } = {}) {
+    this.assertOAuthConfig();
+    const client = oauth2Client || this.oauth2Client;
+    return client.generateAuthUrl({
       access_type: "offline",
-      scope: ["https://www.googleapis.com/auth/drive.file"]
+      scope: ["https://www.googleapis.com/auth/drive.file"],
+      state: state || undefined,
+      code_challenge: codeChallenge || undefined,
+      code_challenge_method: codeChallenge ? "S256" : undefined
     });
   }
 
-  async setAuthCode(code) {
-    const { tokens } = await this.oauth2Client.getToken(code);
+  async setAuthCode(code, options = {}) {
+    this.assertOAuthConfig();
+    const oauth2Client = options.oauth2Client || this.oauth2Client;
+    const tokenPayload = {
+      code,
+      codeVerifier: options.codeVerifier || undefined,
+      redirect_uri: options.redirectUri || undefined
+    };
+
+    const hasExtendedOptions = Boolean(tokenPayload.codeVerifier || tokenPayload.redirect_uri);
+    const { tokens } = await oauth2Client.getToken(hasExtendedOptions ? tokenPayload : code);
     this.oauth2Client.setCredentials(tokens);
     fs.writeFileSync(this.tokenFilePath, JSON.stringify(tokens, null, 2), "utf8");
     return { connected: true };
   }
 
   async startInteractiveAuth(openExternal) {
+    this.assertOAuthConfig();
     if (typeof openExternal !== "function") {
       throw new Error("Cannot open browser for Google login.");
     }
 
     let redirect;
     try {
-      redirect = new URL(this.env.GOOGLE_REDIRECT_URI);
+      redirect = new URL(this.redirectUri);
     } catch (_error) {
       throw new Error("Invalid GOOGLE_REDIRECT_URI configuration.");
     }
@@ -62,10 +134,19 @@ class DriveBackupService {
     }
 
     const timeoutMs = 3 * 60 * 1000;
-    const authUrl = this.getAuthUrl();
+    const state = crypto.randomBytes(24).toString("hex");
+    const { codeVerifier, codeChallenge } = createPkcePair();
 
     return new Promise((resolve, reject) => {
       let settled = false;
+      let authUrl = "";
+      let runtimeRedirectUri = "";
+      const authClient = new google.auth.OAuth2(
+        this.env.GOOGLE_CLIENT_ID,
+        this.env.GOOGLE_CLIENT_SECRET,
+        this.redirectUri
+      );
+
       const finalize = (handler, payload) => {
         if (settled) {
           return;
@@ -77,10 +158,18 @@ class DriveBackupService {
 
       const server = http.createServer(async (request, response) => {
         try {
-          const requestUrl = new URL(request.url || "/", this.env.GOOGLE_REDIRECT_URI);
+          const requestUrl = new URL(request.url || "/", runtimeRedirectUri || this.redirectUri);
           if (requestUrl.pathname !== redirect.pathname) {
             response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
             response.end("Not found");
+            return;
+          }
+
+          const callbackState = requestUrl.searchParams.get("state");
+          if (!callbackState || callbackState !== state) {
+            response.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
+            response.end("<h2>Invalid login state.</h2><p>You can close this tab and try again.</p>");
+            finalize(reject, new Error("Google login state mismatch. Please try again."));
             return;
           }
 
@@ -100,7 +189,11 @@ class DriveBackupService {
             return;
           }
 
-          await this.setAuthCode(code);
+          await this.setAuthCode(code, {
+            oauth2Client: authClient,
+            codeVerifier,
+            redirectUri: runtimeRedirectUri
+          });
           response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
           response.end("<h2>Google Drive connected.</h2><p>You can now return to Chitradarpan Planner.</p>");
           finalize(resolve, { connected: true });
@@ -119,8 +212,29 @@ class DriveBackupService {
         finalize(reject, error);
       });
 
-      server.listen(Number(redirect.port) || 80, redirect.hostname, async () => {
+      const configuredPort = Number(redirect.port) || 0;
+      const listenPort = configuredPort || 0;
+
+      server.listen(listenPort, redirect.hostname, async () => {
         try {
+          const address = server.address();
+          const boundPort = typeof address === "object" && address ? address.port : configuredPort || 80;
+
+          if (configuredPort > 0) {
+            runtimeRedirectUri = this.redirectUri;
+          } else {
+            const runtimeRedirect = new URL(this.redirectUri);
+            runtimeRedirect.port = String(boundPort);
+            runtimeRedirectUri = runtimeRedirect.toString();
+          }
+
+          authClient.redirectUri = runtimeRedirectUri;
+          authUrl = this.getAuthUrl({
+            oauth2Client: authClient,
+            state,
+            codeChallenge
+          });
+
           await openExternal(authUrl);
         } catch (error) {
           finalize(reject, error);
@@ -130,6 +244,7 @@ class DriveBackupService {
   }
 
   async uploadBackupPayload(payload) {
+    this.assertOAuthConfig();
     if (!this.oauth2Client.credentials || !this.oauth2Client.credentials.access_token) {
       throw new Error("Google Drive is not authenticated. Sign in first.");
     }
@@ -158,6 +273,7 @@ class DriveBackupService {
   }
 
   async listBackups() {
+    this.assertOAuthConfig();
     if (!this.oauth2Client.credentials || !this.oauth2Client.credentials.access_token) {
       throw new Error("Google Drive is not authenticated. Sign in first.");
     }
@@ -190,6 +306,7 @@ class DriveBackupService {
   }
 
   async restoreFromFileId(fileId) {
+    this.assertOAuthConfig();
     if (!this.oauth2Client.credentials || !this.oauth2Client.credentials.access_token) {
       throw new Error("Google Drive is not authenticated. Sign in first.");
     }
@@ -335,6 +452,8 @@ class DriveBackupService {
     return {
       scheduled: Boolean(this.job),
       authenticated: Boolean(this.oauth2Client.credentials && this.oauth2Client.credentials.access_token),
+      configured: !this.oauthConfigError,
+      configError: this.oauthConfigError,
       schedule: this.getScheduleConfig(),
       latest
     };

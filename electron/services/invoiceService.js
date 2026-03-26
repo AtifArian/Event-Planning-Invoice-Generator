@@ -5,6 +5,44 @@ class InvoiceService {
     this.db = db;
   }
 
+  normalizeSquadMembers(squad) {
+    const uniqueByName = new Map();
+
+    for (const member of Array.isArray(squad) ? squad : []) {
+      const memberName = String(member?.name || "").trim();
+      if (!memberName) {
+        continue;
+      }
+
+      const key = memberName.toLowerCase();
+      const assignedRole = String(member?.role || "").trim() || null;
+      uniqueByName.set(key, { name: memberName, role: assignedRole });
+    }
+
+    return Array.from(uniqueByName.values());
+  }
+
+  syncInvoiceMemberEvents(invoiceId, squad) {
+    const normalizedMembers = this.normalizeSquadMembers(squad);
+    this.db.prepare("DELETE FROM team_member_events WHERE invoice_id = ?").run(invoiceId);
+
+    if (!normalizedMembers.length) {
+      return;
+    }
+
+    const insertLink = this.db.prepare(
+      `INSERT INTO team_member_events (member_name, invoice_id, assigned_role, updated_at)
+       VALUES (?, ?, ?, datetime('now'))
+       ON CONFLICT(member_name, invoice_id) DO UPDATE SET
+         assigned_role = excluded.assigned_role,
+         updated_at = datetime('now')`
+    );
+
+    for (const member of normalizedMembers) {
+      insertLink.run(member.name, invoiceId, member.role);
+    }
+  }
+
   parseItinerary(raw) {
     try {
       const parsed = JSON.parse(raw || "[]");
@@ -131,6 +169,8 @@ class InvoiceService {
           line_total: Number(item.quantity) * Number(item.unitPrice)
         });
       }
+
+      this.syncInvoiceMemberEvents(id, input.squad || []);
     });
 
     transaction();
@@ -273,6 +313,8 @@ class InvoiceService {
           });
         }
       }
+
+      this.syncInvoiceMemberEvents(input.invoiceId, squad || []);
     });
 
     transaction();
@@ -319,6 +361,7 @@ class InvoiceService {
 
   permanentlyDelete(invoiceId) {
     const transaction = this.db.transaction(() => {
+      this.db.prepare("DELETE FROM team_member_events WHERE invoice_id = ?").run(invoiceId);
       this.db.prepare("DELETE FROM invoice_items WHERE invoice_id = ?").run(invoiceId);
       this.db.prepare("DELETE FROM invoice_payments WHERE invoice_id = ?").run(invoiceId);
       this.db.prepare("DELETE FROM invoices WHERE id = ?").run(invoiceId);

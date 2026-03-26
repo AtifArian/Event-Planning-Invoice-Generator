@@ -1,6 +1,6 @@
 {
   "name": "chitradarpan-planner-desktop",
-  "version": "0.6.3",
+  "version": "0.9.11",
   "description": "Windows-first Electron invoice planner with local SQLite and Google Drive backup",
   "main": "electron/main.js",
   "author": "",

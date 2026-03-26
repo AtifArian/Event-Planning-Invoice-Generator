@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS invoices (
   type TEXT NOT NULL,
   invoice_number TEXT NOT NULL UNIQUE,
   client_name TEXT NOT NULL,
+  client_phone TEXT,
+  client_email TEXT,
   total_amount REAL NOT NULL DEFAULT 0,
   paid_total REAL NOT NULL DEFAULT 0,
   due_amount REAL NOT NULL DEFAULT 0,
@@ -16,6 +18,13 @@ CREATE TABLE IF NOT EXISTS invoices (
   is_deleted INTEGER NOT NULL DEFAULT 0,
   deleted_at TEXT,
   deleted_by TEXT,
+  advance_amount REAL NOT NULL DEFAULT 0,
+  event_date TEXT,
+  event_venue TEXT,
+  notes TEXT,
+  terms_text TEXT,
+  squad_json TEXT NOT NULL DEFAULT '[]',
+  itinerary_json TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -64,8 +73,37 @@ CREATE TABLE IF NOT EXISTS backup_logs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS team_members (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT,
+  phone TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS team_member_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  member_name TEXT NOT NULL COLLATE NOCASE,
+  invoice_id TEXT NOT NULL,
+  assigned_role TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE,
+  UNIQUE(member_name, invoice_id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_invoices_status_deleted_created
   ON invoices(status, is_deleted, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_invoice_payments_invoice_id
   ON invoice_payments(invoice_id, id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_team_members_name
+  ON team_members(name);
+
+CREATE INDEX IF NOT EXISTS idx_team_member_events_member
+  ON team_member_events(member_name);
+
+CREATE INDEX IF NOT EXISTS idx_team_member_events_invoice
+  ON team_member_events(invoice_id);
