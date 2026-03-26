@@ -145,15 +145,81 @@
     });
   }
 
-  async function refreshGoogleDriveStatus(message) {
+  function openDriveDialog({ title = "Notification", message = "", confirm = false, okText = "OK", cancelText = "Cancel" }) {
+    const popupBackdrop = document.getElementById("app-popup-backdrop");
+    const popupTitle = document.getElementById("app-popup-title");
+    const popupMessage = document.getElementById("app-popup-message");
+    const popupClose = document.getElementById("app-popup-close");
+    const popupCancel = document.getElementById("app-popup-cancel");
+
+    if (!popupBackdrop || !popupTitle || !popupMessage || !popupClose || !popupCancel) {
+      if (confirm) {
+        return Promise.resolve(window.confirm(String(message || "Are you sure?")));
+      }
+      window.alert(String(message || "Done."));
+      return Promise.resolve(true);
+    }
+
+    return new Promise((resolve) => {
+      popupTitle.textContent = String(title || "Notification");
+      popupMessage.textContent = String(message || "");
+      popupClose.textContent = String(okText || "OK");
+      popupCancel.textContent = String(cancelText || "Cancel");
+      popupCancel.classList.toggle("hidden", !confirm);
+      popupBackdrop.classList.remove("hidden");
+
+      const cleanup = () => {
+        popupBackdrop.classList.add("hidden");
+        popupClose.removeEventListener("click", onConfirm);
+        popupCancel.removeEventListener("click", onCancel);
+        popupBackdrop.removeEventListener("click", onBackdropClick);
+      };
+
+      const onConfirm = () => {
+        cleanup();
+        resolve(true);
+      };
+
+      const onCancel = () => {
+        cleanup();
+        resolve(false);
+      };
+
+      const onBackdropClick = (event) => {
+        if (event.target === popupBackdrop) {
+          onCancel();
+        }
+      };
+
+      popupClose.addEventListener("click", onConfirm);
+      popupCancel.addEventListener("click", onCancel);
+      popupBackdrop.addEventListener("click", onBackdropClick);
+    });
+  }
+
+  function showDrivePopup(message) {
+    return openDriveDialog({
+      title: "Notification",
+      message,
+      confirm: false,
+      okText: "OK"
+    });
+  }
+
+  function showDriveConfirm(message, options = {}) {
+    return openDriveDialog({
+      title: options.title || "Please Confirm",
+      message,
+      confirm: true,
+      okText: options.okText || "Continue",
+      cancelText: options.cancelText || "Cancel"
+    });
+  }
+
+  async function refreshGoogleDriveStatus() {
     const statusEl = document.getElementById("gdrive-status");
     const connectButton = document.getElementById("gdrive-connect");
     if (!statusEl) {
-      return;
-    }
-
-    if (message) {
-      statusEl.textContent = message;
       return;
     }
 
@@ -163,7 +229,7 @@
         connectButton.textContent = "Login with Google";
         connectButton.dataset.authState = "logged-out";
       }
-      statusEl.textContent = response.error;
+      statusEl.textContent = "";
       return;
     }
 
@@ -173,14 +239,7 @@
       connectButton.dataset.authState = isAuthenticated ? "logged-in" : "logged-out";
     }
 
-    const authenticated = response.data?.authenticated ? "Connected" : "Not connected";
-    const schedule = response.data?.schedule || {};
-    const autoSummary = schedule.enabled
-      ? `Auto backup ON (${backupScheduleLabel(schedule.cronExpr)})`
-      : "Auto backup OFF";
-    const folderId = response.data?.folderId || "missing";
-    const folderSummary = response.data?.folderConfigured ? `Folder OK (${folderId})` : "Folder missing";
-    statusEl.textContent = `Google Drive: ${authenticated} • ${autoSummary} • ${folderSummary}`;
+    statusEl.textContent = "";
   }
 
   function ensureScheduleOption(selectEl, cronExpr) {
@@ -208,7 +267,7 @@
 
     const response = await window.appApi.integration.backupScheduleGet();
     if (!response.ok) {
-      await refreshGoogleDriveStatus(response.error);
+      await refreshGoogleDriveStatus();
       return;
     }
 
@@ -256,26 +315,14 @@
     const response = await window.appApi.integration.backupList();
     if (!response.ok) {
       googleBackups = [];
-      await refreshGoogleDriveStatus(response.error);
+      await refreshGoogleDriveStatus();
       return;
     }
 
     googleBackups = Array.isArray(response.data) ? response.data : [];
     if (messageWhenLoaded) {
-      await refreshGoogleDriveStatus(messageWhenLoaded);
+      showDrivePopup(messageWhenLoaded);
     }
-  }
-
-  function buildRestorePopupText(backups) {
-    const listText = backups
-      .slice(0, 20)
-      .map((backup, index) => {
-        const recommended = index === 0 ? "[Recommended] " : "";
-        return `${index + 1}. ${recommended}${formatBackupDate(backup.createdTime)} • ${formatBackupSize(backup.size)} • ${backup.name}`;
-      })
-      .join("\n");
-
-    return `Choose which backup to restore by typing its number:\n\n${listText}\n\nEnter a number from 1 to ${Math.min(backups.length, 20)}.`;
   }
 
   function bindGoogleDriveSettingsActions() {
@@ -284,37 +331,41 @@
       const isLoggedIn = connectButton?.dataset.authState === "logged-in";
 
       if (isLoggedIn) {
-        await refreshGoogleDriveStatus("Signing out from Google Drive...");
         const response = await window.appApi.integration.backupAuthLogout();
         if (!response.ok) {
-          await refreshGoogleDriveStatus(response.error);
+          showDrivePopup(`Logout failed: ${response.error}`);
+          await refreshGoogleDriveStatus();
           return;
         }
 
         googleBackups = [];
-        await refreshGoogleDriveStatus("Signed out from Google Drive.");
+        showDrivePopup("Logged out.");
+        await refreshGoogleDriveStatus();
         return;
       }
 
-      await refreshGoogleDriveStatus("Opening browser for Google login...");
       const response = await window.appApi.integration.backupAuthStart();
       if (!response.ok) {
-        await refreshGoogleDriveStatus(response.error);
+        showDrivePopup(`Login failed: ${response.error}`);
+        await refreshGoogleDriveStatus();
         return;
       }
 
-      await refreshGoogleDriveStatus("Google Drive connected.");
+      showDrivePopup("Successful Logged in.");
+      await refreshGoogleDriveStatus();
       await refreshBackupPicker();
     });
 
     document.getElementById("gdrive-backup-now")?.addEventListener("click", async () => {
       const response = await window.appApi.integration.backupNow();
       if (!response.ok) {
-        await refreshGoogleDriveStatus(response.error);
+        showDrivePopup(`Backup failed: ${response.error}`);
+        await refreshGoogleDriveStatus();
         return;
       }
 
-      await refreshGoogleDriveStatus("Backup uploaded to Google Drive.");
+      showDrivePopup("Backup saved.");
+      await refreshGoogleDriveStatus();
       await refreshBackupPicker();
     });
 
@@ -326,89 +377,90 @@
 
       const response = await window.appApi.integration.backupScheduleSet({ enabled, cronExpr });
       if (!response.ok) {
-        await refreshGoogleDriveStatus(response.error);
+        showDrivePopup(`Auto backup update failed: ${response.error}`);
+        await refreshGoogleDriveStatus();
         return;
       }
 
-      await refreshGoogleDriveStatus("Auto backup settings saved.");
+      showDrivePopup("Auto backup settings saved.");
+      await refreshGoogleDriveStatus();
       await refreshAutoBackupControls();
     });
 
     document.getElementById("gdrive-restore")?.addEventListener("click", async () => {
-      await refreshGoogleDriveStatus("Loading backups...");
-      const listResponse = await window.appApi.integration.backupList();
-      if (!listResponse.ok) {
-        await refreshGoogleDriveStatus(listResponse.error);
-        return;
-      }
+      try {
+        const listResponse = await window.appApi.integration.backupList();
+        if (!listResponse?.ok) {
+          showDrivePopup(listResponse?.error || "Unable to load backups from Google Drive.");
+          await refreshGoogleDriveStatus();
+          return;
+        }
 
-      const backups = Array.isArray(listResponse.data) ? listResponse.data : [];
-      googleBackups = backups;
-      if (!backups.length) {
-        await refreshGoogleDriveStatus("No backups found on Google Drive.");
-        window.alert("No backups found on Google Drive.");
-        return;
-      }
+        const backups = Array.isArray(listResponse.data) ? listResponse.data : [];
+        googleBackups = backups;
+        if (!backups.length) {
+          showDrivePopup("No backups found on Google Drive.");
+          await refreshGoogleDriveStatus();
+          return;
+        }
 
-      const backupCurrentState = window.confirm(
-        "Warning: restore can overwrite current data.\n\nRecommended: backup current state first.\n\nPress OK to backup current state now, or Cancel to skip this safety backup."
-      );
+        const backupCurrentState = await showDriveConfirm(
+          "Warning: restore can overwrite current data.\n\nRecommended: backup current state first.\n\nDo you want to create a safety backup now?",
+          { title: "Restore Warning", okText: "Backup First", cancelText: "Skip Backup" }
+        );
 
-      if (backupCurrentState) {
-        await refreshGoogleDriveStatus("Creating safety backup before restore...");
-        const safetyBackupResponse = await window.appApi.integration.backupNow();
-        if (!safetyBackupResponse.ok) {
-          const continueWithoutBackup = window.confirm(
-            `Safety backup failed: ${safetyBackupResponse.error}\n\nContinue restore anyway?`
-          );
-          if (!continueWithoutBackup) {
-            await refreshGoogleDriveStatus("Restore canceled.");
-            return;
+        if (backupCurrentState) {
+          const safetyBackupResponse = await window.appApi.integration.backupNow();
+          if (!safetyBackupResponse.ok) {
+            const continueWithoutBackup = await showDriveConfirm(
+              `Safety backup failed: ${safetyBackupResponse.error}\n\nContinue restore anyway?`,
+              { title: "Backup Failed", okText: "Continue", cancelText: "Cancel Restore" }
+            );
+            if (!continueWithoutBackup) {
+              await refreshGoogleDriveStatus();
+              return;
+            }
           }
         }
-      }
 
-      const selectedInput = window.prompt(buildRestorePopupText(backups), "1");
-      if (selectedInput == null) {
-        await refreshGoogleDriveStatus("Restore canceled.");
-        return;
-      }
+        const selectedBackup = backups[0];
+        if (!selectedBackup) {
+          await refreshGoogleDriveStatus("No backups found on Google Drive.");
+          return;
+        }
 
-      const selectedIndex = Number(selectedInput) - 1;
-      if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= backups.length) {
-        window.alert("Invalid selection. Restore canceled.");
-        await refreshGoogleDriveStatus("Restore canceled: invalid backup selection.");
-        return;
-      }
+        const confirmed = await showDriveConfirm(
+          `Restore latest backup:\n${selectedBackup.name}\n${formatBackupDate(selectedBackup.createdTime)} • ${formatBackupSize(selectedBackup.size)}\n\nThis will merge/overwrite existing invoices. Continue?`,
+          { title: "Confirm Restore", okText: "Restore", cancelText: "Cancel" }
+        );
+        if (!confirmed) {
+          await refreshGoogleDriveStatus();
+          return;
+        }
 
-      const selectedBackup = backups[selectedIndex];
+        const response = await window.appApi.integration.backupRestore({
+          fileId: selectedBackup.id,
+          mode: "overwrite"
+        });
+        if (!response.ok) {
+          showDrivePopup(`Restore failed: ${response.error}`);
+          await refreshGoogleDriveStatus();
+          return;
+        }
 
-      const confirmed = window.confirm(
-        `Restore backup:\n${selectedBackup.name}\n${formatBackupDate(selectedBackup.createdTime)} • ${formatBackupSize(selectedBackup.size)}\n\nThis will merge/overwrite existing invoices. Continue?`
-      );
-      if (!confirmed) {
-        await refreshGoogleDriveStatus("Restore canceled.");
-        return;
+        await loadHistoryRows();
+        try {
+          await loadTeamMembers();
+        } catch (_error) {
+        }
+        updateTeamMemberOptions();
+        renderTeamList();
+        showDrivePopup("Backup restored.");
+        await refreshGoogleDriveStatus();
+      } catch (error) {
+        showDrivePopup(error?.message || "Restore failed while loading backups.");
+        await refreshGoogleDriveStatus();
       }
-
-      await refreshGoogleDriveStatus("Restoring selected backup...");
-      const response = await window.appApi.integration.backupRestore({
-        fileId: selectedBackup.id,
-        mode: "overwrite"
-      });
-      if (!response.ok) {
-        await refreshGoogleDriveStatus(response.error);
-        return;
-      }
-
-      await loadHistoryRows();
-      try {
-        await loadTeamMembers();
-      } catch (_error) {
-      }
-      updateTeamMemberOptions();
-      renderTeamList();
-      await refreshGoogleDriveStatus("Restore complete.");
     });
   }
 

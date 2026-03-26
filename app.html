@@ -104,6 +104,49 @@
     .badge.completed { color: var(--ok); }
     .muted { color: var(--muted); }
     .status { font-size: 12px; color: #93c5fd; }
+    .hidden { display: none !important; }
+    #gdrive-status { display: none; }
+    .app-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .app-popup-backdrop.hidden { display: none; }
+    .app-popup {
+      width: min(460px, 100%);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .app-popup-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .app-popup-message {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .app-popup-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
     .item-row { display: grid; grid-template-columns: 1fr 110px 130px auto; gap: 8px; margin-bottom: 8px; }
     .itinerary-row { display: grid; grid-template-columns: 1fr 1.3fr 140px 130px auto; gap: 8px; margin-bottom: 8px; }
     .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
@@ -389,6 +432,17 @@
   </div>
 
   <datalist id="team-member-options"></datalist>
+
+  <div id="app-popup-backdrop" class="app-popup-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="app-popup-title">
+    <div class="app-popup">
+      <h4 id="app-popup-title" class="app-popup-title">Notification</h4>
+      <p id="app-popup-message" class="app-popup-message"></p>
+      <div class="app-popup-actions">
+        <button id="app-popup-cancel" class="btn secondary hidden" type="button">Cancel</button>
+        <button id="app-popup-close" class="btn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
 
   <script defer src="./renderer/app-router.js"></script>
 </body>
