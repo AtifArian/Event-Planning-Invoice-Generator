@@ -1,4 +1,5 @@
 const path = require("path");
+const fs = require("fs");
 const dotenv = require("dotenv");
 const { app, BrowserWindow, ipcMain } = require("electron");
 
@@ -36,7 +37,7 @@ let mainWindow;
 let activeView = "history";
 
 function createWindow() {
-  mainWindow = new BrowserWindow({
+  const windowOptions = {
     width: 1480,
     height: 900,
     minWidth: 1200,
@@ -50,7 +51,14 @@ function createWindow() {
       sandbox: false,
       webSecurity: true
     }
-  });
+  };
+
+  const appIconPath = path.join(__dirname, "..", "assets", "icons", "app.png");
+  if (fs.existsSync(appIconPath)) {
+    windowOptions.icon = appIconPath;
+  }
+
+  mainWindow = new BrowserWindow(windowOptions);
 
   mainWindow.loadFile(APP_ENTRY);
 }
@@ -95,7 +103,7 @@ app.whenReady().then(() => {
   const exportService = new ExportService(db);
   const driveBackupService = new DriveBackupService({
     userDataPath,
-    dbPath: path.join(dataDir, "planner.db"),
+    dbPath: path.join(dataDir, "invoice_database"),
     db,
     env: process.env
   });

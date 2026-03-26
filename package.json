@@ -11,7 +11,7 @@
     "postinstall": "electron-builder install-app-deps",
     "rebuild-native": "electron-builder install-app-deps",
     "build": "echo Build step placeholder",
-    "dist:win": "electron-builder --win"
+    "dist:win": "cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win"
   },
   "dependencies": {
     "better-sqlite3": "^11.8.1",
@@ -35,12 +35,15 @@
       "app.html",
       "renderer/**/*",
       "electron/**/*",
+      "assets/**/*",
       "package.json"
     ],
     "directories": {
       "output": "dist"
     },
     "win": {
+      "signAndEditExecutable": false,
+      "forceCodeSigning": false,
       "target": [
         "nsis"
       ]

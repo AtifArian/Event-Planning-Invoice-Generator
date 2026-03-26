@@ -94,7 +94,7 @@ function initializeDatabase(dataDirectory) {
   }
 
   ensureDir(dataDirectory);
-  const dbPath = path.join(dataDirectory, "planner.db");
+  const dbPath = path.join(dataDirectory, "invoice_database");
   db = new Database(dbPath);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
