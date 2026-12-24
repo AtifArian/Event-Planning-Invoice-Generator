@@ -15,7 +15,7 @@ Windows app for event invoices, payments and accounts. Built with Rust, [Tauri](
 npm run release
 ```
 
-This runs the tests, raises the version, and pushes a version tag. GitHub then builds the installer and publishes it. Installed apps find it within four hours, or at their next start.
+This runs the tests, raises the version, and pushes a version tag. GitHub then builds the installer and publishes it. Installed apps find it within four hours, or at their next start. *Settings → Check for updates* downloads and installs it right away.
 
 One-time setup: updates are signed, so the repository needs the private key as the Actions secret `TAURI_SIGNING_PRIVATE_KEY`. **Keep a backup of that key.** Without it, installed apps can't accept any further update.
 
