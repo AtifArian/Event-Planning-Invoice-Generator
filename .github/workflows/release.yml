@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - if: github.ref_type != 'tag'
-        run: npx tauri build --no-bundle
+        run: npm run tauri build -- --no-bundle
       - if: github.ref_type == 'tag'
         uses: tauri-apps/tauri-action@v0
         env:
