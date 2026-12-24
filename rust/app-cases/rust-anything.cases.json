@@ -1,0 +1,112 @@
+{
+  "schema": "rust-anything-cases/1",
+  "original": {
+    "runtime": "node v22.24.0"
+  },
+  "cases": {
+    "birthday-ignores-itinerary": {
+      "digest": "d8a45f2b0bdd9508f797daf82ca3de9c2878f716cfe2ad9d09d2a05a184f58e6",
+      "wild": []
+    },
+    "create-advance-over-total": {
+      "digest": "2b1a2d022f2cb5d26c1b991c64892c103179d97e1b33afc9ae188ddddd96a3ce",
+      "wild": []
+    },
+    "create-birthday": {
+      "digest": "d462ce2e8edac42fc857ff877ab3f42eae5f0fd38758f8d699dd11c8ba80a191",
+      "wild": []
+    },
+    "create-fully-paid": {
+      "digest": "27fd6865e71a64133424fdec35d84e414b1c43268474c3f9b13ee88858c1d59b",
+      "wild": []
+    },
+    "create-minimal": {
+      "digest": "36732561f5c7233b39fd6f67dbfea7d3b3b053f615b698e0630d515bb27fc986",
+      "wild": []
+    },
+    "create-wedding": {
+      "digest": "b26e63f8074fde4889e272ec97ed7b72efb1ebc17835378a459ca728fdbf862c",
+      "wild": []
+    },
+    "export-import-overwrite": {
+      "digest": "f1430a479d27faa78b36ea8f22dfb1dc24ede1e22f1af3b2f4c6b5f51b659526",
+      "wild": []
+    },
+    "export-import-skip": {
+      "digest": "932ceb6736f8d2b055c0a982fd9955b6450eb0859983f4c77cec6bfa3c73b7ef",
+      "wild": []
+    },
+    "import-bad": {
+      "digest": "9966522613bdaf2123247dcdedb01aecce6336591b12ec6c22e2bfa004a78e9a",
+      "wild": []
+    },
+    "import-old-backup": {
+      "digest": "5db5c81382b2d242731398010a75961267826f66bac95138d1777bd0b666a2de",
+      "wild": []
+    },
+    "import-squad-json-only": {
+      "digest": "ef18190c227294cc28c9d5f4669932763579977dfb37b19932fb5a4bc3815079",
+      "wild": []
+    },
+    "large-and-fractional": {
+      "digest": "21d01807ab1a093b1d3d3f02603e7eaa19de55b4c7eda9a34881f0f6caeb3527",
+      "wild": []
+    },
+    "payment-exact-then-done": {
+      "digest": "24cdc783d5285179cb0a0ffd068f11d89bd32efd9458ec08ad7f5c0262f6485a",
+      "wild": []
+    },
+    "payments": {
+      "digest": "1e0f6e513b4ba7cc237b79372e48f277ae0386baa3239bf27343df7c5d5e21a8",
+      "wild": []
+    },
+    "search": {
+      "digest": "b20b9dca58f2bddc3f63f65dace725d630ccb821ccf2b92643a10d9f13f66a95",
+      "wild": []
+    },
+    "squad-duplicates": {
+      "digest": "b8dca7387cd8df04d7d72ae4ed6233cb4d5b548978aed4b789ab1af4fe89a3cb",
+      "wild": []
+    },
+    "survives-restart": {
+      "digest": "237f135493722dee6da9036137fb5f5765b29e4a677d94fd95d6b14721411c6c",
+      "wild": []
+    },
+    "team": {
+      "digest": "6f7e88d22a41e5f0553ec53c774174cc8505b14f8f8db367e948c9279742312e",
+      "wild": []
+    },
+    "trash-cycle": {
+      "digest": "13b189f7c6399ac5636a3976a3d68e689907c4756d8b1622bedca8ebbf159d7e",
+      "wild": []
+    },
+    "unicode-and-html": {
+      "digest": "09b1df78f1e1f0c0fe3aaffbcde6fd9d701a2c23fee2a4a118cb44504abb5e51",
+      "wild": []
+    },
+    "update-fields": {
+      "digest": "5079c3e26ee62865ca3aebe953f3d3021c97fd9b304cbfd455399212e92a7f00",
+      "wild": []
+    },
+    "update-items-and-status": {
+      "digest": "8a61af24b7d8a001ae88616c8d741c20988108e651e7b94d0fe5823be7b591e8",
+      "wild": []
+    },
+    "update-omitted-keeps": {
+      "digest": "0fe9a401610b078890e51f64e3b4b0bacf884a1fef2455fd95631facbb29fd66",
+      "wild": []
+    },
+    "validation-create": {
+      "digest": "ee96acfd5f22168dd6d56ca13044c15299263fac1cab8972ec45ceb029b980f2",
+      "wild": []
+    },
+    "validation-other": {
+      "digest": "b1c2328f926d6db46d0d9d406a5bfce8bbccfa42a25494e1a5306810463cd324",
+      "wild": []
+    },
+    "wedding-itinerary-fallback": {
+      "digest": "9055910b63abbb65d260eff41e132ded3e0a0c287550ad6ae64b4de6e28d9b90",
+      "wild": []
+    }
+  }
+}

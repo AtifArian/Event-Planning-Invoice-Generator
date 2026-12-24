@@ -1,0 +1,38 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "app",
+  "run": [
+    "node",
+    "tests/parity/run.mjs",
+    "original"
+  ],
+  "timeout_secs": 30,
+  "recorded": [
+    "create-birthday",
+    "create-wedding",
+    "create-minimal",
+    "create-fully-paid",
+    "create-advance-over-total",
+    "wedding-itinerary-fallback",
+    "birthday-ignores-itinerary",
+    "unicode-and-html",
+    "squad-duplicates",
+    "validation-create",
+    "validation-other",
+    "update-fields",
+    "update-omitted-keeps",
+    "update-items-and-status",
+    "payments",
+    "payment-exact-then-done",
+    "trash-cycle",
+    "search",
+    "team",
+    "export-import-skip",
+    "export-import-overwrite",
+    "import-old-backup",
+    "import-squad-json-only",
+    "import-bad",
+    "survives-restart",
+    "large-and-fractional"
+  ]
+}

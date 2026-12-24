@@ -1,97 +1,54 @@
-# Event Planning Invoice Generator
+# Chitradarpan Planner
 
-Desktop invoice and event-planning application built with Electron and SQLite, with optional Google Drive backup support.
+Windows app for event invoices, payments and accounts. Built with Rust, [Tauri](https://tauri.app) and SQLite.
 
-## Features
+- Wedding and birthday invoices, saved as PDF
+- Payments, event costs and profit per event
+- Accounts: cash, mobile banking, bank and card balances, expenses, income, transfers, and who still owes money
+- Team members and who works at which event
+- JSON export and import, CSV export, and scheduled Google Drive backups
+- Updates itself
 
-- Create and manage invoices for event workflows (including birthday and wedding flows)
-- Track payment details and invoice history
-- Manage reusable templates and team member assignments
-- Export data snapshots
-- Optional scheduled backups to Google Drive
+## Releasing an update
 
-## Tech Stack
+```bash
+npm run release
+```
 
-- Electron
-- Node.js
-- SQLite (`better-sqlite3`)
-- Zod validation
+This runs the tests, raises the version, and pushes a version tag. GitHub then builds the installer and publishes it. Installed apps find it within four hours, or at their next start.
 
-## Getting Started
+One-time setup: updates are signed, so the repository needs the private key as the Actions secret `TAURI_SIGNING_PRIVATE_KEY`. **Keep a backup of that key.** Without it, installed apps can't accept any further update.
 
-### Prerequisites
+## Installing on a PC
 
-- Node.js (LTS recommended)
-- npm
+Download the setup file from the [latest release](https://github.com/AtifArian/Event-Planning-Invoice-Generator/releases/latest) and run it. It replaces the old version and keeps its data, Google settings (`.env`) and Google login. Don't uninstall the old version first: its uninstaller deletes the `.env` file. The setup file isn't signed with a paid certificate, so Windows may show "Windows protected your PC": choose *More info*, then *Run anyway*. Later updates don't need this.
 
-### Installation
+Data lives in `%APPDATA%\chitradarpan-planner-desktop`. A copy of the database is put in `data\backups` there before a new version first opens it.
+
+### Google Drive backup
+
+Only needed on a PC that never had the app set up for Drive. Copy `.env.example` to `%APPDATA%\chitradarpan-planner-desktop\.env`, fill in the Google details, and restart the app. Never commit that file.
+
+## Working on the app
+
+Needs [Rust](https://rustup.rs) and Node.js 22.
 
 ```bash
 npm install
+npm run dev      # run the app
+npm test         # unit tests, and a comparison with answers recorded from the old Electron app
+npm run build    # build the installer
 ```
 
-### Environment Configuration
+Set `PLANNER_DATA_DIR` to use another data folder while testing.
 
-Copy `.env.example` to `.env` and configure values as needed:
-
-```bash
-cp .env.example .env
-```
-
-Available environment variables:
-
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `GOOGLE_REDIRECT_URI`
-- `GOOGLE_DRIVE_FOLDER_ID`
-- `BACKUP_CRON`
-- `ALLOW_OVERPAYMENT`
-
-## Usage
-
-Run the app locally:
-
-```bash
-npm start
-```
-
-Run in development mode:
-
-```bash
-npm run dev
-```
-
-## Build & Distribution
-
-Current project scripts:
-
-- `npm run build` — placeholder build step
-- `npm run dist:win` — create Windows installer via `electron-builder`
-
-## Project Structure
-
-```text
-.
-├── app.html              # Renderer entry page
-├── electron/             # Main process, IPC, services, database
-├── renderer/             # Renderer-side scripts
-├── assets/               # App icons and static assets
-└── .env.example          # Environment variable template
-```
-
-## Data & Backups
-
-- Local data is stored in the Electron user data directory.
-- Database migrations run automatically at app startup.
-- If Google Drive credentials are configured, backups can run on the schedule defined by `BACKUP_CRON`.
-
-## Contributing
-
-1. Create a feature branch
-2. Make focused, minimal changes
-3. Run applicable checks
-4. Open a pull request with clear context
+| Folder | What it holds |
+| --- | --- |
+| `ui/` | The screens, in plain HTML, CSS and JavaScript |
+| `src-tauri/src/` | Invoices, accounts, PDF, Drive backup and updates |
+| `src-tauri/migrations/` | Database changes, applied in order at startup |
+| `tests/parity/`, `rust/app-cases/` | The comparison with the old app |
 
 ## License
 
-This repository is currently marked as **UNLICENSED** in `package.json`, which means all rights are reserved unless a license is explicitly added by the maintainers.
+UNLICENSED: all rights reserved.

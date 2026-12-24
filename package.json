@@ -1,60 +1,17 @@
 {
-  "name": "chitradarpan-planner-desktop",
-  "version": "1.0.0",
-  "description": "Windows-first Electron invoice planner with local SQLite and Google Drive backup",
-  "main": "electron/main.js",
-  "author": "",
+  "name": "chitradarpan-planner",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Event invoicing and accounts for ChitraDarpan",
   "license": "UNLICENSED",
   "scripts": {
-    "start": "electron .",
-    "dev": "cross-env NODE_ENV=development electron .",
-    "postinstall": "electron-builder install-app-deps",
-    "rebuild-native": "electron-builder install-app-deps",
-    "build": "echo Build step placeholder",
-    "dist:win": "cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win"
-  },
-  "dependencies": {
-    "better-sqlite3": "^11.8.1",
-    "dotenv": "^16.4.7",
-    "googleapis": "^144.0.0",
-    "node-cron": "^3.0.3",
-    "uuid": "^11.1.0",
-    "zod": "^3.24.2"
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml && node tests/parity/check.mjs",
+    "preversion": "npm test",
+    "release": "npm version minor --message \"Release %s\" && git push --follow-tags -u origin HEAD"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
-    "cross-env": "^7.0.3",
-    "electron": "^35.0.1",
-    "electron-builder": "^25.1.8",
-    "wait-on": "^8.0.3"
-  },
-  "build": {
-    "appId": "com.chitradarpan.planner",
-    "productName": "Chitradarpan Planner",
-    "files": [
-      "app.html",
-      "renderer/**/*",
-      "electron/**/*",
-      "assets/**/*",
-      "package.json"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "signAndEditExecutable": false,
-      "forceCodeSigning": false,
-      "icon": "assets/icons/app.ico",
-      "target": [
-        "nsis"
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "perMachine": false,
-      "installerIcon": "assets/icons/app.ico",
-      "uninstallerIcon": "assets/icons/app.ico"
-    }
+    "@tauri-apps/cli": "^2"
   }
 }

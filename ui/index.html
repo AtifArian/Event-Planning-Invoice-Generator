@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Chitradarpan Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c2.1.8 3.5 2.8 3.5 5.4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.5M16 13.5h.01"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <aside class="sidebar">
+    <h1 class="brand">Chitradarpan Planner</h1>
+    <p class="brand-sub">Event invoicing</p>
+    <button id="new-invoice" class="btn primary wide"><svg><use href="#i-plus"/></svg>New invoice</button>
+    <nav>
+      <button class="nav" data-view="list"><svg><use href="#i-list"/></svg>Invoices</button>
+      <button class="nav" data-view="accounts"><svg><use href="#i-wallet"/></svg>Accounts</button>
+      <button class="nav" data-view="team"><svg><use href="#i-team"/></svg>Team</button>
+      <button class="nav" data-view="settings"><svg><use href="#i-settings"/></svg>Settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="theme" class="btn small"></button>
+      <span id="version" class="muted"></span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div id="update-bar" class="update-bar" hidden>
+      <span id="update-text"></span>
+      <button id="update-later" class="btn small">Later</button>
+      <button id="update-now" class="btn small primary">Restart to update</button>
+    </div>
+
+    <main>
+      <section id="view-list" hidden>
+        <header class="head">
+          <h2>Invoices</h2>
+          <div class="row">
+            <button id="export" class="btn small">Export JSON</button>
+            <button id="import" class="btn small">Import JSON</button>
+            <button id="backup-top" class="btn small">Backup now</button>
+          </div>
+        </header>
+        <div class="row filters">
+          <div id="tabs" class="tabs"></div>
+          <label class="sr-only" for="search">Search invoices</label>
+          <input id="search" type="search" placeholder="Search client, invoice number or date">
+        </div>
+        <p id="list-summary" class="muted" aria-live="polite"></p>
+        <ul id="invoices" class="invoices"></ul>
+        <button id="show-more" class="btn" hidden>Show more</button>
+      </section>
+
+      <section id="view-editor" hidden>
+        <form id="editor" novalidate>
+          <header class="head">
+            <div><h2 id="editor-title">New invoice</h2><p id="editor-number" class="muted"></p></div>
+            <fieldset class="tabs" id="type">
+              <legend class="sr-only">Event type</legend>
+              <label><input type="radio" name="type" value="wedding" checked><span>Wedding</span></label>
+              <label><input type="radio" name="type" value="birthday"><span>Birthday</span></label>
+            </fieldset>
+          </header>
+          <div class="card">
+            <h3>Client and event</h3>
+            <div class="fields">
+              <label>Client name<input name="clientName" required></label>
+              <label>Phone<input name="clientPhone" type="tel" required></label>
+              <label>Email<input name="clientEmail" type="email" required></label>
+              <label>Event date<input name="eventDate" type="date"></label>
+              <label>Venue<input name="eventVenue"></label>
+              <label>Advance already paid<input name="advanceAmount" type="number" min="0" step="0.01" value="0" required></label>
+              <label id="advance-account" hidden>Advance went into<select name="advanceAccountId" class="account-select" data-empty="Not assigned"></select></label>
+            </div>
+          </div>
+          <div class="card" id="itinerary-card">
+            <h3>Itinerary</h3>
+            <div id="itinerary"></div>
+            <button type="button" id="add-event" class="btn small"><svg><use href="#i-plus"/></svg>Add event</button>
+          </div>
+          <div class="card">
+            <h3>Items</h3>
+            <div class="item labels" aria-hidden="true"><span>Description</span><span>Qty</span><span>Unit price</span><span class="num">Amount</span><span></span></div>
+            <div id="items"></div>
+            <button type="button" id="add-item" class="btn small"><svg><use href="#i-plus"/></svg>Add item</button>
+          </div>
+          <div class="columns">
+            <div class="card">
+              <h3>Squad</h3>
+              <div class="row">
+                <label class="sr-only" for="squad-name">Team member</label>
+                <input id="squad-name" list="member-names" placeholder="Team member's name">
+                <button type="button" id="add-squad" class="btn small">Add</button>
+              </div>
+              <datalist id="member-names"></datalist>
+              <ul id="squad" class="plain"></ul>
+            </div>
+            <div class="card">
+              <h3><label for="notes">Notes</label></h3>
+              <textarea id="notes" name="notes" placeholder="Only you see these"></textarea>
+            </div>
+          </div>
+          <div class="card" id="payments-card" hidden>
+            <h3>Payments</h3>
+            <div class="row">
+              <label class="sr-only" for="pay-amount">Payment amount</label>
+              <input id="pay-amount" type="number" min="0.01" step="0.01" placeholder="Amount">
+              <label class="sr-only" for="pay-date">Payment date</label>
+              <input id="pay-date" type="date">
+              <label class="sr-only" for="pay-account">Paid into</label>
+              <select id="pay-account" class="account-select" data-empty="No account"></select>
+              <label class="sr-only" for="pay-note">Payment note</label>
+              <input id="pay-note" placeholder="Note (optional)">
+              <button type="button" id="add-payment" class="btn small">Add payment</button>
+            </div>
+            <ul id="payments" class="plain"></ul>
+          </div>
+          <div class="card" id="costs-card" hidden>
+            <div class="head"><h3>Costs for this event</h3><button type="button" id="add-cost" class="btn small"><svg><use href="#i-plus"/></svg>Add cost</button></div>
+            <ul id="costs" class="plain"></ul>
+            <p id="event-profit" class="muted"></p>
+          </div>
+        </form>
+        <div class="totals">
+          <dl>
+            <div><dt>Total</dt><dd id="sum-total"></dd></div>
+            <div><dt>Paid</dt><dd id="sum-paid"></dd></div>
+            <div><dt>Due</dt><dd id="sum-due"></dd></div>
+          </dl>
+          <span id="save-state" class="muted" aria-live="polite"></span>
+          <button id="open-preview" class="btn" hidden>Preview PDF</button>
+          <button id="pay-full" class="btn">Pay full due</button>
+          <button id="save" class="btn primary" type="submit" form="editor">Save invoice</button>
+        </div>
+      </section>
+
+      <section id="view-preview" hidden>
+        <header class="head">
+          <h2 id="preview-title">Preview</h2>
+          <div class="row">
+            <button id="preview-edit" class="btn">Edit invoice</button>
+            <button id="preview-save" class="btn primary">Save PDF</button>
+          </div>
+        </header>
+        <p id="preview-status" class="muted" aria-live="polite"></p>
+        <iframe id="pdf" title="Invoice PDF"></iframe>
+      </section>
+
+      <section id="view-accounts" hidden>
+        <header class="head">
+          <h2>Accounts</h2>
+          <div class="row">
+            <button id="add-transfer" class="btn">Transfer</button>
+            <button id="add-income" class="btn">Add income</button>
+            <button id="add-expense" class="btn primary"><svg><use href="#i-plus"/></svg>Add expense</button>
+          </div>
+        </header>
+        <div class="row filters">
+          <div id="money-tabs" class="tabs"></div>
+          <div id="period-box" class="row">
+            <label class="sr-only" for="period">Period</label>
+            <select id="period">
+              <option value="month">This month</option>
+              <option value="last-month">Last month</option>
+              <option value="year" selected>This year</option>
+              <option value="last-year">Last year</option>
+              <option value="all">All time</option>
+              <option value="custom">Choose dates</option>
+            </select>
+            <span id="custom-dates" class="row" hidden>
+              <label class="sr-only" for="from">From</label><input id="from" type="date">
+              <span class="muted">to</span>
+              <label class="sr-only" for="to">To</label><input id="to" type="date">
+            </span>
+          </div>
+        </div>
+
+        <div id="unassigned" class="notice" hidden><span></span><button class="btn small">Put it in an account</button></div>
+
+        <div id="money-overview">
+          <div id="tiles" class="tiles"></div>
+          <div class="card">
+            <div class="head">
+              <h3>Money in and out, last 12 months</h3>
+              <div class="legend"><span><i class="in"></i>In</span><span><i class="out"></i>Out</span></div>
+            </div>
+            <div id="chart" class="chart"></div>
+            <details><summary class="muted">Show as a table</summary><table id="chart-table"></table></details>
+          </div>
+          <div class="columns">
+            <div class="card"><h3>Where the money went</h3><div id="categories"></div></div>
+            <div class="card"><h3>Where the money is</h3><ul id="balances" class="plain"></ul></div>
+          </div>
+        </div>
+
+        <div id="money-transactions" hidden>
+          <div class="row filters">
+            <label class="sr-only" for="money-search">Search transactions</label>
+            <input id="money-search" type="search" placeholder="Search name, category or note">
+            <label class="sr-only" for="money-kind">Type</label>
+            <select id="money-kind">
+              <option value="">All types</option>
+              <option value="client">Client payments</option>
+              <option value="expense">Expenses</option>
+              <option value="income">Other income</option>
+              <option value="transfer">Transfers</option>
+            </select>
+            <label class="sr-only" for="money-account">Account</label>
+            <select id="money-account" class="account-select" data-empty="All accounts" data-none="No account" data-archived></select>
+            <button id="export-csv" class="btn">Export to Excel (CSV)</button>
+          </div>
+          <p id="money-summary" class="muted" aria-live="polite"></p>
+          <ul id="transactions" class="invoices"></ul>
+          <button id="money-more" class="btn" hidden>Show more</button>
+        </div>
+
+        <div id="money-accounts" hidden>
+          <div id="account-cards" class="account-cards"></div>
+          <button id="add-account" class="btn"><svg><use href="#i-plus"/></svg>Add account</button>
+        </div>
+
+        <div id="money-owed" hidden>
+          <p id="owed-summary" class="muted"></p>
+          <ul id="owed" class="invoices"></ul>
+        </div>
+      </section>
+
+      <section id="view-team" hidden>
+        <header class="head"><h2>Team</h2></header>
+        <div class="columns">
+          <div class="card">
+            <h3>Add or update a member</h3>
+            <form id="member-form" class="stack">
+              <label>Name<input name="name" required></label>
+              <label>Role<input name="role"></label>
+              <label>Phone<input name="phone" type="tel" required></label>
+              <button class="btn primary">Save member</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Members</h3>
+            <ul id="members" class="plain"></ul>
+          </div>
+        </div>
+        <div class="card" id="events-card" hidden><h3 id="events-title"></h3><ul id="events" class="plain"></ul></div>
+      </section>
+
+      <section id="view-settings" hidden>
+        <header class="head"><h2>Settings</h2></header>
+        <div class="columns">
+          <div class="card">
+            <h3><label for="terms">Default terms and conditions</label></h3>
+            <textarea id="terms" rows="7" placeholder="One term per line"></textarea>
+            <p class="muted">Used for new invoices. Leave empty to go back to the standard terms.</p>
+            <button id="save-terms" class="btn">Save terms</button>
+          </div>
+          <div class="card">
+            <h3>Google Drive backup</h3>
+            <p id="drive-status" class="muted" aria-live="polite"></p>
+            <div class="row">
+              <button id="drive-login" class="btn"></button>
+              <button id="drive-backup" class="btn">Backup now</button>
+              <button id="drive-restore" class="btn">Restore a backup</button>
+            </div>
+            <label class="check"><input id="auto-backup" type="checkbox">Back up automatically</label>
+            <label>How often
+              <select id="auto-cron">
+                <option value="0 */6 * * *">Every 6 hours</option>
+                <option value="0 */12 * * *">Every 12 hours</option>
+                <option value="0 2 * * *">Daily at 2:00 AM</option>
+                <option value="0 23 * * *">Daily at 11:00 PM</option>
+              </select>
+            </label>
+          </div>
+          <div class="card">
+            <h3>Updates</h3>
+            <p id="about" class="muted"></p>
+            <button id="check-update" class="btn">Check for updates</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="entry-dialog">
+    <form id="entry-form" class="stack" novalidate>
+      <h3 id="entry-title"></h3>
+      <div class="pair">
+        <label>Amount<input name="amount" type="number" min="0.01" step="0.01"></label>
+        <label>Date<input name="date" type="date"></label>
+      </div>
+      <label data-for="expense income">Category<input name="category" list="category-names" autocomplete="off"></label>
+      <datalist id="category-names"></datalist>
+      <label data-for="expense income"><span id="payee-label"></span><input name="payee" list="payee-names" autocomplete="off"></label>
+      <datalist id="payee-names"></datalist>
+      <div class="pair">
+        <label><span id="account-label"></span><select name="accountId" class="account-select"></select></label>
+        <label data-for="transfer">To account<select name="toAccountId" class="account-select"></select></label>
+        <label data-for="expense income">For an event (optional)<select name="invoiceId" id="entry-invoice"></select></label>
+      </div>
+      <label>Note (optional)<input name="note"></label>
+      <p class="error" role="alert"></p>
+      <div class="row end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+    </form>
+  </dialog>
+  <dialog id="account-dialog">
+    <form id="account-form" class="stack" novalidate>
+      <h3 id="account-title"></h3>
+      <div class="pair">
+        <label>Name<input name="name" placeholder="bKash, City Bank"></label>
+        <label>Kind
+          <select name="type"><option value="cash">Cash</option><option value="mobile">Mobile banking</option><option value="bank">Bank</option><option value="card">Card</option></select>
+        </label>
+      </div>
+      <label>Payment details<textarea name="details" rows="3" placeholder="Account number, account name, branch"></textarea></label>
+      <label class="check"><input name="showOnInvoice" type="checkbox">Print these details on invoices that still have money due</label>
+      <label>Balance when you start using it here<input name="opening" type="number" step="0.01"></label>
+      <p class="error" role="alert"></p>
+      <div class="row end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+    </form>
+  </dialog>
+  <div id="menu" class="menu" popover></div>
+  <dialog id="dialog">
+    <form method="dialog">
+      <h3 id="dialog-title"></h3>
+      <p id="dialog-text"></p>
+      <select id="dialog-choice" hidden aria-labelledby="dialog-title"></select>
+      <div class="row end"><button value="" class="btn" id="dialog-cancel" formnovalidate>Cancel</button><button value="ok" class="btn primary" id="dialog-ok"></button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" popover="manual"><span id="toast-text" role="status"></span><button id="toast-action" class="btn small"></button></div>
+</body>
+</html>

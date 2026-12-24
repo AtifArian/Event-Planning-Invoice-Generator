@@ -1,0 +1,2 @@
+{"ch":"import:json","arg":{"mode":"skip","data":{"invoices":[{"id":"a","type":"birthday","invoice_number":"B-1","client_name":"C","total_amount":1,"paid_total":0,"due_amount":1,"status":"pending","is_deleted":0,"deleted_at":null,"deleted_by":null,"squad_json":"[{\"name\":\"Mitu\"},{\"name\":\"mitu\",\"role\":\"X\"}]","created_at":"2025-01-01 10:00:00","updated_at":"2025-01-01 10:00:00"}]}}}
+{"ch":"export:json"}

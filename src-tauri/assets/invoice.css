@@ -1,0 +1,339 @@
+  @page {
+    size: A4;
+    margin: 40px 48px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: #ffffff;
+    color: #1a1c1c;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    line-height: 1.35;
+  }
+  /* No fixed height: a long invoice continues on the next page instead of being cut off. */
+  .card, .service-row, .finance, .footer { break-inside: avoid; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(198, 198, 198, 0.6);
+    padding-bottom: 20px;
+    gap: 16px;
+  }
+  .brand {
+    margin: 0 0 4px;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #1a1c1c;
+  }
+  .brand-sub {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #5d5f5f;
+    font-weight: 500;
+  }
+  .doc-card {
+    margin-top: 18px;
+    background: #f7f7f7;
+    border: 1px solid rgba(198, 198, 198, 0.45);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-width: 260px;
+    width: fit-content;
+  }
+  .doc-label,
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #5d5f5f;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  .doc-id {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .doc-date {
+    margin: 4px 0 0;
+    color: #5d5f5f;
+    font-size: 13px;
+  }
+  .qr-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .qr-wrap a {
+    display: inline-block;
+    line-height: 0;
+  }
+  .qr-wrap img {
+    width: 132px;
+    height: 132px;
+    border: 1px solid #c6c6c6;
+    border-radius: 6px;
+    padding: 4px;
+    background: #fff;
+    object-fit: cover;
+  }
+  .qr-caption {
+    margin: 0;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #5d5f5f;
+    font-weight: 600;
+  }
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1.5fr;
+    gap: 1.5rem;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: #f7f7f7;
+    border: 1px solid rgba(198, 198, 198, 0.45);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .invoice-to-name {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #1a1c1c;
+    line-height: 1.25;
+  }
+  .invoice-contact {
+    margin: 8px 0 0;
+    color: #5d5f5f;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .itinerary-header {
+    margin: 0 0 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(198, 198, 198, 0.4);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #5d5f5f;
+    font-weight: 700;
+  }
+  .itinerary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .itinerary-title {
+    margin: 0;
+    font-size: 13px;
+    color: #1a1c1c;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .itinerary-venue {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #5d5f5f;
+    line-height: 1.35;
+  }
+  .itinerary-datetime {
+    margin: 0;
+    text-align: right;
+    font-size: 12px;
+    color: #1a1c1c;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .itinerary-datetime span {
+    font-size: 10px;
+    color: #5d5f5f;
+    font-weight: 400;
+  }
+  .services {
+    margin-bottom: 20px;
+    border: 1px solid rgba(198, 198, 198, 0.5);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .service-head,
+  .service-row {
+    display: grid;
+    grid-template-columns: 4fr 5fr 3fr;
+    gap: 10px;
+    align-items: start;
+    padding: 11px 12px;
+  }
+  .service-head {
+    background: #f0efef;
+    border-bottom: 1px solid rgba(198, 198, 198, 0.5);
+    color: #1a1c1c;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .service-row {
+    border-bottom: 1px solid rgba(198, 198, 198, 0.35);
+    font-size: 12px;
+  }
+  .service-row:last-child { border-bottom: none; }
+  .service-name {
+    font-size: 13px;
+    color: #1a1c1c;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .service-details {
+    color: #5d5f5f;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .service-amount {
+    color: #1a1c1c;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .finance {
+    margin-top: 0;
+    background: #f7f7f7;
+    border: 1px solid rgba(198, 198, 198, 0.5);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .terms {
+    max-width: 55%;
+    padding-right: 14px;
+    border-right: 1px solid rgba(198, 198, 198, 0.45);
+  }
+  .terms h4 {
+    margin: 0 0 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #1a1c1c;
+    font-weight: 700;
+  }
+  .terms ul {
+    margin: 0;
+    padding-left: 16px;
+    color: #5d5f5f;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .summary {
+    width: 235px;
+    margin-left: auto;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px;
+    font-size: 13px;
+    color: #5d5f5f;
+  }
+  .summary-row b { color: #1a1c1c; }
+  .summary-row.advance {
+    border-bottom: 1px solid rgba(198, 198, 198, 0.45);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+  .remaining {
+    background: #1a1c1c;
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .remaining-label {
+    margin: 0 0 2px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.85);
+    font-weight: 700;
+  }
+  .remaining-value {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 900;
+    color: #fff;
+  }
+  .remaining-glow {
+    position: absolute;
+    width: 92px;
+    height: 92px;
+    right: -30px;
+    bottom: -34px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    filter: blur(14px);
+  }
+  .footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 2px solid rgba(198, 198, 198, 0.5);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .footer-thanks {
+    margin: 0;
+    font-size: 12px;
+    color: #1a1c1c;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .signature-label {
+    margin: 0 0 4px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #1a1c1c;
+    font-weight: 700;
+    text-align: right;
+  }
+  .signature-line {
+    width: 160px;
+    height: 2px;
+    background: rgba(26, 28, 28, 0.25);
+    margin: 0 0 4px auto;
+  }
+  .signature-role {
+    margin: 0;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #5d5f5f;
+    font-weight: 600;
+    text-align: right;
+  }
+  .pay-to { margin-top: 14px; }
+  .pay-to p { margin: 0 0 3px; color: #5d5f5f; font-size: 11px; line-height: 1.45; white-space: pre-line; }
+  .pay-to b { color: #1a1c1c; }

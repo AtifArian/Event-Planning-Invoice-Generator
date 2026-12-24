@@ -1,0 +1,41 @@
+[package]
+name = "chitradarpan-planner"
+# The app's real version is in package.json.
+version = "0.0.0"
+description = "Event invoicing for ChitraDarpan"
+edition = "2024"
+publish = false
+
+[lib]
+name = "planner"
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+croner = "5.1.1"
+dotenvy = "0.15.7"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "form", "rustls"] }
+rusqlite = { version = "0.40", features = ["bundled"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.11.3"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[lints.rust]
+unsafe_code = "deny"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
