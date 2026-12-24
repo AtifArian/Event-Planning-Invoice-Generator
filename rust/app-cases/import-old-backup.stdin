@@ -1,0 +1,5 @@
+{"ch":"import:json","arg":{"mode":"skip","data":{"invoices":[{"id":"old-1","type":"wedding","invoice_number":"WED-OLD","client_name":"Old","total_amount":100,"paid_total":0,"due_amount":100,"status":"pending","is_deleted":0,"deleted_at":null,"deleted_by":null,"squad":[{"name":"Mitu","role":"Lead"}],"itinerary":[{"title":"A","venue":"B","date":"2025-01-01","time":""}],"termsText":"T","created_at":"2025-01-01 10:00:00","updated_at":"2025-01-01T10:00:00.000Z"}],"invoiceItems":[{"invoice_id":"old-1","description":"d","quantity":1,"unit_price":100,"line_total":100},{"invoice_id":"ghost","description":"d","quantity":1,"unit_price":1,"line_total":1}],"invoicePayments":[{"invoice_id":"old-1","payment_label":"payment-1","amount":10,"paid_on":"2025-01-02"}],"templates":[{"id":"t1","template_type":"x","name":"T","content_json":"{}"},{"id":" "}],"teamMembers":[{"name":"Mitu","phone":"1"},{"name":"NoPhone"}]}}}
+{"ch":"invoice:get","arg":"old-1"}
+{"ch":"team-member:events","arg":1}
+{"ch":"export:json"}
+{"ch":"invoice:list","arg":{"segment":"all","query":"2025-01"}}

@@ -1,0 +1,11 @@
+{"ch":"invoice:create","arg":{"type":"wedding","clientName":"Nadia & Rafi","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[{"title":"Holud","venue":"Hall A","date":"2027-02-01","time":"18:30"},{"title":" ","venue":" Hall B ","date":"2027-02-03","time":""}],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":20000,"totalAmount":90000,"items":[{"description":"Full day","quantity":1,"unitPrice":90000}],"squad":[{"name":"Tanvir","role":"Photographer","phone":"018"},{"name":"Mitu","role":""}]}}
+{"ch":"payment:add","arg":{"invoiceId":"$1","amount":700,"note":"n"}}
+{"ch":"team-member:upsert","arg":{"name":"Tanvir","role":"P","phone":"018"}}
+{"ch":"export:json"}
+{"ch":"invoice:update","arg":{"invoiceId":"$1","clientName":"Changed"}}
+{"ch":"import:json","arg":{"data":"$snapshot","mode":"skip"}}
+{"ch":"invoice:get","arg":"$1"}
+{"ch":"invoice:delete-permanent","arg":"$1"}
+{"ch":"import:json","arg":{"data":"$snapshot","mode":"skip"}}
+{"ch":"invoice:get","arg":"$1"}
+{"ch":"export:json"}

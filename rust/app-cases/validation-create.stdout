@@ -1,0 +1,26 @@
+invoice:create {"ok":false,"error":"invalid: clientName"}
+invoice:create {"ok":false,"error":"invalid: clientName"}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":true,"data":{"id":"<id1>","type":"birthday","invoice_number":"BDAY-<number1>","client_name":"Ayaan","client_phone":"01700000000","client_email":"a+b_c'd@x-y.example.co","total_amount":5000,"paid_total":0,"due_amount":5000,"status":"pending","is_deleted":0,"deleted_at":null,"deleted_by":null,"advance_amount":0,"event_date":"2027-01-05","event_venue":"Dhaka Club","notes":"Blue theme","terms_text":"One\nTwo","squad_json":"[]","itinerary_json":"[]","created_at":"<now>","updated_at":"<now>","squad":[],"itinerary":[],"items":[{"id":1,"invoice_id":"<id1>","description":"Photos","quantity":2,"unit_price":1500,"line_total":3000},{"id":2,"invoice_id":"<id1>","description":"Album","quantity":1,"unit_price":2000,"line_total":2000}],"payments":[]}}
+invoice:create {"ok":true,"data":{"id":"<id2>","type":"birthday","invoice_number":"BDAY-<number2>","client_name":"Ayaan","client_phone":"01700000000","client_email":null,"total_amount":5000,"paid_total":0,"due_amount":5000,"status":"pending","is_deleted":0,"deleted_at":null,"deleted_by":null,"advance_amount":0,"event_date":"2027-01-05","event_venue":"Dhaka Club","notes":"Blue theme","terms_text":"One\nTwo","squad_json":"[]","itinerary_json":"[]","created_at":"<now>","updated_at":"<now>","squad":[],"itinerary":[],"items":[{"id":3,"invoice_id":"<id2>","description":"Photos","quantity":2,"unit_price":1500,"line_total":3000},{"id":4,"invoice_id":"<id2>","description":"Album","quantity":1,"unit_price":2000,"line_total":2000}],"payments":[]}}
+invoice:create {"ok":false,"error":"invalid: clientEmail"}
+invoice:create {"ok":false,"error":"invalid: totalAmount"}
+invoice:create {"ok":false,"error":"invalid: totalAmount"}
+invoice:create {"ok":false,"error":"invalid: totalAmount"}
+invoice:create {"ok":false,"error":"invalid: advanceAmount"}
+invoice:create {"ok":false,"error":"invalid: type"}
+invoice:create {"ok":false,"error":"invalid: items.0.description"}
+invoice:create {"ok":false,"error":"invalid: items.0.quantity"}
+invoice:create {"ok":false,"error":"invalid: items.0.quantity"}
+invoice:create {"ok":false,"error":"invalid: items.0.unitPrice"}
+invoice:create {"ok":true,"data":{"id":"<id3>","type":"birthday","invoice_number":"BDAY-<number3>","client_name":"Ayaan","client_phone":"01700000000","client_email":"ayaan@example.com","total_amount":5000,"paid_total":0,"due_amount":5000,"status":"pending","is_deleted":0,"deleted_at":null,"deleted_by":null,"advance_amount":0,"event_date":"2027-01-05","event_venue":"Dhaka Club","notes":"Blue theme","terms_text":"One\nTwo","squad_json":"[]","itinerary_json":"[]","created_at":"<now>","updated_at":"<now>","squad":[],"itinerary":[],"items":[{"id":5,"invoice_id":"<id3>","description":"ok","quantity":1,"unit_price":0,"line_total":0}],"payments":[]}}
+invoice:create {"ok":false,"error":"invalid: itinerary.0.venue, itinerary.0.date"}
+invoice:create {"ok":false,"error":"invalid: squad.0.name"}
+invoice:create {"ok":false,"error":"invalid: squad.0.role"}
+invoice:create {"ok":false,"error":"invalid: notes"}
+invoice:create {"ok":false,"error":"invalid: clientName, totalAmount, items"}
+invoice:create {"ok":false,"error":"invalid: "}

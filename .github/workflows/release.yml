@@ -1,0 +1,34 @@
+# On a version tag (`npm run release`): tests, builds the installer and publishes it, so installed apps can update.
+# On a pull request, or when started by hand: only tests that everything builds.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      # The same compiler the app was tested with.
+      - run: rustup default 1.100.1-x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: npm test
+      - if: github.ref_type != 'tag'
+        run: npx tauri build --no-bundle
+      - if: github.ref_type == 'tag'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Chitradarpan Planner ${{ github.ref_name }}
+          releaseBody: The app updates itself. For a new PC, download the setup file below.

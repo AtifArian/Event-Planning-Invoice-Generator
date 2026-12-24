@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "The main window only talks to the app's own commands and listens for its events.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

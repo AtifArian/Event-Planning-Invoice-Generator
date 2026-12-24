@@ -1,0 +1,9 @@
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[]}}
+{"ch":"payment:add","arg":{"invoiceId":"$1","amount":1000,"note":""}}
+{"ch":"invoice:update","arg":{"invoiceId":"$1","totalAmount":900,"items":[{"description":"Small","quantity":1,"unitPrice":900}]}}
+{"ch":"invoice:update","arg":{"invoiceId":"$1","totalAmount":9000,"items":[{"description":"Big","quantity":3,"unitPrice":3000}],"advanceAmount":500}}
+{"ch":"invoice:update","arg":{"invoiceId":"$1","items":[]}}
+{"ch":"invoice:update","arg":{"invoiceId":"$1","status":"completed"}}
+{"ch":"invoice:list","arg":{"segment":"completed","query":""}}
+{"ch":"invoice:update","arg":{"invoiceId":"$1"}}
+{"ch":"invoice:list","arg":{"segment":"pending","query":""}}

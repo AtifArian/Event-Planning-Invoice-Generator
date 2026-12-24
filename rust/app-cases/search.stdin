@@ -1,0 +1,11 @@
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Alpha One","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[]}}
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"beta two","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[]}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"alpha"}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"BETA"}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"two"}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"BDAY-"}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"zzz"}}
+{"ch":"invoice:list","arg":{"segment":"all","query":"   "}}
+{"ch":"invoice:list","arg":{"segment":"all","query":" two"}}
+{"ch":"invoice:list","arg":null}
+{"ch":"invoice:list","arg":{"segment":"odd","query":""}}

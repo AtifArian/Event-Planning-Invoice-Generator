@@ -1,0 +1,2 @@
+{"ch":"invoice:create","arg":{"clientName":"Solo","totalAmount":10}}
+{"ch":"invoice:get","arg":"$1"}

@@ -1,0 +1,14 @@
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[]}}
+{"ch":"invoice:create","arg":{"type":"wedding","clientName":"Nadia & Rafi","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[{"title":"Holud","venue":"Hall A","date":"2027-02-01","time":"18:30"},{"title":" ","venue":" Hall B ","date":"2027-02-03","time":""}],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":20000,"totalAmount":90000,"items":[{"description":"Full day","quantity":1,"unitPrice":90000}],"squad":[{"name":"Tanvir","role":"Photographer","phone":"018"},{"name":"Mitu","role":""}]}}
+{"ch":"invoice:move-to-trash","arg":{"invoiceId":"$1","deletedBy":"desktop-user"}}
+{"ch":"invoice:list","arg":{"segment":"trash","query":""}}
+{"ch":"invoice:list","arg":{"segment":"all","query":""}}
+{"ch":"payment:add","arg":{"invoiceId":"$1","amount":5,"note":""}}
+{"ch":"invoice:restore","arg":"$1"}
+{"ch":"invoice:list","arg":{"segment":"trash","query":""}}
+{"ch":"invoice:delete-permanent","arg":"$1"}
+{"ch":"invoice:get","arg":"$1"}
+{"ch":"export:json"}
+{"ch":"invoice:mark-complete","arg":"missing"}
+{"ch":"invoice:restore","arg":"missing"}
+{"ch":"invoice:delete-permanent","arg":"missing"}

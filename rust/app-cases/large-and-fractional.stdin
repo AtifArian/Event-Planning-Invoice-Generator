@@ -1,0 +1,3 @@
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":12345678.25,"items":[{"description":"x","quantity":3,"unitPrice":4115226.083333}],"squad":[]}}
+{"ch":"payment:add","arg":{"invoiceId":"$1","amount":0.25,"note":""}}
+{"ch":"invoice:get","arg":"$1"}

@@ -1,0 +1,18 @@
+{"ch":"team-member:upsert","arg":{"name":" Zara ","role":"","phone":" 017 "}}
+{"ch":"team-member:upsert","arg":{"name":"adil","role":"Editor","phone":"019"}}
+{"ch":"team-member:upsert","arg":{"name":"ZARA","role":"Lead","phone":"016"}}
+{"ch":"team-member:list"}
+{"ch":"team-member:upsert","arg":{"name":"","phone":"1"}}
+{"ch":"team-member:upsert","arg":{"name":"X","phone":" "}}
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[{"name":"zara","role":"Lead"}]}}
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[{"name":"Zara"}]}}
+{"ch":"invoice:create","arg":{"type":"birthday","clientName":"Ayaan","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-09-09","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":0,"totalAmount":5000,"items":[{"description":"Photos","quantity":2,"unitPrice":1500},{"description":"Album","quantity":1,"unitPrice":2000}],"squad":[{"name":"Zara","role":"Second"}]}}
+{"ch":"team-member:events","arg":1}
+{"ch":"invoice:move-to-trash","arg":{"invoiceId":"$3"}}
+{"ch":"team-member:events","arg":1}
+{"ch":"team-member:events","arg":0}
+{"ch":"team-member:events","arg":1.5}
+{"ch":"team-member:delete","arg":1}
+{"ch":"team-member:delete","arg":1}
+{"ch":"team-member:delete","arg":-2}
+{"ch":"team-member:list"}

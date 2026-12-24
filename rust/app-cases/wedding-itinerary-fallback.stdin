@@ -1,0 +1,4 @@
+{"ch":"invoice:create","arg":{"type":"wedding","clientName":"Nadia & Rafi","clientPhone":"01700000000","clientEmail":"ayaan@example.com","eventDate":"2027-01-05","eventVenue":"Dhaka Club","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":20000,"totalAmount":90000,"items":[{"description":"Full day","quantity":1,"unitPrice":90000}],"squad":[{"name":"Tanvir","role":"Photographer","phone":"018"},{"name":"Mitu","role":""}]}}
+{"ch":"invoice:get","arg":"$1"}
+{"ch":"invoice:create","arg":{"type":"wedding","clientName":"Nadia & Rafi","clientPhone":"01700000000","clientEmail":"ayaan@example.com","itinerary":[],"notes":"Blue theme","termsText":"One\nTwo","advanceAmount":20000,"totalAmount":90000,"items":[{"description":"Full day","quantity":1,"unitPrice":90000}],"squad":[{"name":"Tanvir","role":"Photographer","phone":"018"},{"name":"Mitu","role":""}]}}
+{"ch":"invoice:get","arg":"$2"}

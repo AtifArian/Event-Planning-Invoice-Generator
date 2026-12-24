@@ -1,0 +1,8 @@
+{"ch":"invoice:update","arg":{"invoiceId":"$1"}}
+{"ch":"invoice:update","arg":{"invoiceId":"","clientName":""}}
+{"ch":"invoice:update","arg":{"invoiceId":"missing","status":"odd"}}
+{"ch":"invoice:update","arg":{"invoiceId":"missing"}}
+{"ch":"payment:add","arg":{"invoiceId":"missing","amount":5}}
+{"ch":"payment:add","arg":{"invoiceId":"x","amount":0}}
+{"ch":"payment:add","arg":{"invoiceId":"x","amount":-4}}
+{"ch":"payment:add","arg":{}}

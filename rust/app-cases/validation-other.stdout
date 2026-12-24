@@ -1,0 +1,8 @@
+invoice:update {"ok":false,"error":"invalid: invoiceId"}
+invoice:update {"ok":false,"error":"invalid: invoiceId, clientName"}
+invoice:update {"ok":false,"error":"invalid: status"}
+invoice:update {"ok":false,"error":"Invoice not found"}
+payment:add {"ok":false,"error":"Invoice not found"}
+payment:add {"ok":false,"error":"invalid: amount"}
+payment:add {"ok":false,"error":"invalid: amount"}
+payment:add {"ok":false,"error":"invalid: invoiceId, amount"}
