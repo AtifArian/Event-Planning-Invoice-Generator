@@ -6,6 +6,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "dev": "tauri dev",
+    "tauri": "tauri",
     "build": "tauri build",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml && node tests/parity/check.mjs",
     "preversion": "npm test",
