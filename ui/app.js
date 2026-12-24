@@ -487,11 +487,17 @@ function updateReady(version) {
   $("update-bar").hidden = false;
 }
 $("update-later").onclick = () => { $("update-bar").hidden = true; toast("The update will install when you close the app"); };
-onClick("update-now", async () => { if (await mayLeave()) await call("update:install"); });
+async function installUpdate() {
+  if (!(await mayLeave())) return;
+  toast("Installing the update. The app will reopen by itself.");
+  await call("update:install");
+}
+onClick("update-now", installUpdate);
 onClick("check-update", async () => {
+  toast("Checking for updates…");
   const version = await call("update:check");
-  if (version) updateReady(version);
-  else toast("You have the latest version");
+  if (!version) return toast("You have the latest version");
+  await installUpdate();
 });
 listen("update-ready", (event) => updateReady(event.payload));
 listen("backup-done", () => { if (!$("view-settings").hidden) attempt(loadBackupStatus); });
